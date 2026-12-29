@@ -135,6 +135,13 @@
   .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
   .chips button{min-height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:.88rem}
   .chips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .cuba-filter{margin:12px 0 0}
+  .cuba-filter button{display:inline-flex;align-items:center;gap:7px;min-height:42px}
+  .cuba-filter .dot{flex:none;width:10px;height:10px;border-radius:999px;background:var(--muted)}
+  .cuba-filter .dot.en-cuba{background:var(--brand)}
+  .cuba-filter .dot.por-encargo{background:#d98e00}
+  .cuba-filter button[aria-pressed="true"] .dot{background:#fff}
+  .cuba-filter button[data-cuba-filter="por_encargo"][aria-pressed="true"]{background:#8a5a00;border-color:#8a5a00;color:#fff}
 
   /* ---------- tarjetas de producto ---------- */
   .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
@@ -317,6 +324,23 @@
   @media (prefers-reduced-motion: reduce){.toast{transition:none}}
 
   /* ---------- stock, variantes, métricas y alertas ---------- */
+  .cuba-line{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:.82rem;font-weight:700;line-height:1.25;border-radius:999px;padding:5px 11px;margin-top:5px}
+  .card .cuba-line{align-self:stretch;justify-content:center;text-align:center;min-height:46px;border-radius:16px}
+  .cuba-line svg{flex:none}
+  .cuba-line.en-cuba{background:var(--brand);color:#fff}
+  .cuba-line.por-encargo{background:var(--warn-soft);color:var(--warn);box-shadow:inset 0 0 0 1.5px #e8bd6d}
+  .cuba-detail{display:flex;gap:11px;align-items:flex-start;border-radius:16px;padding:12px 14px;margin:12px 0 4px;font-size:.93rem}
+  .cuba-detail svg{flex:none;margin-top:2px}
+  .cuba-detail b{display:block;font-size:1rem;line-height:1.3}
+  .cuba-detail span{color:var(--muted)}
+  .cuba-detail.en-cuba{background:var(--brand-soft);color:var(--brand-dark)}
+  .cuba-detail.por-encargo{background:var(--warn-soft);color:var(--warn)}
+  .cuba-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
+  .cuba-choice button{text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 13px;min-height:74px}
+  .cuba-choice button b{display:flex;align-items:center;gap:6px;font-size:.95rem;line-height:1.3}
+  .cuba-choice button span{display:block;color:var(--muted);font-size:.83rem;margin-top:3px;line-height:1.35}
+  .cuba-choice button[data-cuba-choice="en_cuba"][aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-dark);box-shadow:inset 0 0 0 1px var(--brand)}
+  .cuba-choice button[data-cuba-choice="por_encargo"][aria-pressed="true"]{border-color:#d98e00;background:var(--warn-soft);color:var(--warn);box-shadow:inset 0 0 0 1px #d98e00}
   .stock-line{display:block;font-size:.83rem;font-weight:700;color:var(--brand-dark);margin-top:2px}
   .stock-line.low{color:var(--warn)}
   .stock-line.out{color:var(--danger)}
@@ -447,6 +471,11 @@
           <option value="name">Nombre A–Z</option>
         </select>
       </div>
+    </div>
+    <div class="chips cuba-filter" id="cubaFilter" role="group" aria-label="Filtrar por disponibilidad en Cuba">
+      <button type="button" data-cuba-filter="" aria-pressed="true">Todos</button>
+      <button type="button" data-cuba-filter="en_cuba" aria-pressed="false"><span class="dot en-cuba" aria-hidden="true"></span>Disponible en Cuba</button>
+      <button type="button" data-cuba-filter="por_encargo" aria-pressed="false"><span class="dot por-encargo" aria-hidden="true"></span>Por encargo</button>
     </div>
     <div class="cat-rail" id="catChips" role="group" aria-label="Categorías"></div>
     <div class="section-head" id="featuredHead">
@@ -616,6 +645,7 @@
           </div>
           <button class="btn small" type="button" id="logoutBtn">Salir</button>
         </div>
+        <p class="sub" id="accountDeleteNote" style="margin:12px 0 0" hidden>Solo Adrián, el dueño, puede eliminar cuentas. Ningún vendedor ni cliente puede eliminar la suya.</p>
       </div>
 
       <!-- cliente -->
@@ -719,9 +749,21 @@
                 <span class="note" id="photoNote">La foto se comprime automáticamente para que cargue rápido.</span>
               </div>
             </div>
-            <label class="f" for="pAvailable">Disponibilidad</label>
+            <label class="f">¿Está en Cuba o es por encargo?</label>
+            <div class="cuba-choice" id="cubaChoice" role="group" aria-label="Disponibilidad en Cuba del producto">
+              <button type="button" data-cuba-choice="en_cuba" aria-pressed="true">
+                <b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>Disponible en Cuba</b>
+                <span>Ya está en Cuba, listo para entregar.</span>
+              </button>
+              <button type="button" data-cuba-choice="por_encargo" aria-pressed="false">
+                <b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Por encargo</b>
+                <span>No está en Cuba todavía; se trae por encargo.</span>
+              </button>
+            </div>
+            <p class="sub tight" style="margin-top:6px">Esta etiqueta se ve en la tarjeta del producto y el cliente puede filtrar por ella en el catálogo.</p>
+            <label class="f" for="pAvailable">¿Se puede pedir ahora?</label>
             <select class="inp" id="pAvailable">
-              <option value="1">Disponible</option>
+              <option value="1">Sí, se puede pedir</option>
               <option value="0">Agotado (se ve, pero no se puede pedir)</option>
             </select>
             <div class="btnrow" style="margin-top:18px">
@@ -780,8 +822,15 @@
 
         <div class="panel">
           <h3>Todos los vendedores (<span id="allSellerCount">0</span>)</h3>
+          <p class="hint">Solo tú, el dueño, puedes eliminar cuentas de vendedores y clientes: ellos no pueden eliminar la suya. Al eliminar una cuenta, los pedidos y comprobantes ya hechos se conservan en el historial.</p>
           <div id="allSellerList"></div>
           <p class="sub" id="allSellerEmpty" style="margin:0">Todavía no hay vendedores registrados.</p>
+        </div>
+
+        <div class="panel">
+          <h3>Todos los clientes (<span id="allCustomerCount">0</span>)</h3>
+          <div id="allCustomerList"></div>
+          <p class="sub" id="allCustomerEmpty" style="margin:0">Todavía no hay clientes registrados.</p>
         </div>
 
         <div class="panel">
@@ -946,7 +995,8 @@
   }
   var state = freshState();
   var view = "catalogo";
-  var filterCat = "", filterSeller = "", orderFilter = "";
+  var filterCat = "", filterSeller = "", filterCuba = "", orderFilter = "";
+  var formCubaAvailability = "en_cuba";
   var selectedSize = {};
   var editingId = null, pendingPhoto = null, photoTouched = false;
   var confirmCb = null, registerRole = "customer", openOrderId = null;
@@ -1016,6 +1066,11 @@
     if(u.role==="seller") return "Vendedor";
     return "Cliente";
   }
+  /* Nombres guardados en el pedido/producto: si el dueño elimina la cuenta,
+     el historial sigue diciendo de quién era. */
+  function orderSellerName(o){ var u=userById(o.sellerId); return u ? shopName(u) : (o.sellerName || "Vendedor"); }
+  function orderCustomerName(o){ var u=userById(o.customerId); return u ? u.name : (o.customerName || (o.delivery && o.delivery.name) || "Cliente"); }
+  function productSellerName(p){ var u=userById(p.sellerId); return u ? shopName(u) : (p.sellerName || "Vendedor"); }
   function sellerStatusPill(u){
     if(!u || u.role!=="seller") return "";
     if(u.sellerStatus==="aprobado") return '<span class="pill ok">Vendedor aprobado</span>';
@@ -1197,6 +1252,32 @@
     if(total<=0) return "Agotado";
     return "Quedan "+total+(productVariants(p).length?" en total":"");
   }
+  /* ¿El producto ya está en Cuba o viene por encargo?
+     Los productos viejos sin este campo cuentan como «Disponible en Cuba». */
+  function cubaAvailability(p){
+    return (p && p.cubaAvailability==="por_encargo") ? "por_encargo" : "en_cuba";
+  }
+  function cubaLabel(p){
+    return cubaAvailability(p)==="por_encargo" ? "Por encargo" : "Disponible en Cuba";
+  }
+  function cubaIcon(p,size){
+    var s=size||15;
+    return cubaAvailability(p)==="por_encargo"
+      ? '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>'
+      : '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+  }
+  function cubaPillHtml(p){
+    var kind=cubaAvailability(p);
+    return '<span class="cuba-line '+(kind==="por_encargo"?"por-encargo":"en-cuba")+'">'+cubaIcon(p)+esc(cubaLabel(p))+'</span>';
+  }
+  function cubaDetailHtml(p){
+    var kind=cubaAvailability(p);
+    var desc=kind==="por_encargo"
+      ? "Este producto no está en Cuba todavía: se trae por encargo cuando lo pides."
+      : "Este producto ya está en Cuba, listo para entregar.";
+    return '<div class="cuba-detail '+(kind==="por_encargo"?"por-encargo":"en-cuba")+'">'+cubaIcon(p,22)+
+      '<div><b>'+esc(cubaLabel(p))+'</b><span>'+esc(desc)+'</span></div></div>';
+  }
   function stockLineHtml(p){
     var label=stockLabel(p);
     if(!label) return "";
@@ -1285,6 +1366,13 @@
       if(typeof oldId==="string") map[oldId]=id;
       return id;
     }
+    /* Referencia a una cuenta ya eliminada por el dueño: se conserva el id
+       para que productos/pedidos/comprobantes no desaparezcan al recargar
+       o sincronizar. Sin cuenta, el producto deja de ser vendible solo. */
+    function refId(oldId,map){
+      if(map[oldId]) return map[oldId];
+      return (typeof oldId==="string" && /^[A-Za-z0-9_-]{1,64}$/.test(oldId)) ? oldId : "";
+    }
     var ownerSeen=false;
     (Array.isArray(raw.users)?raw.users:[]).forEach(function(u){
       if(!u || typeof u!=="object") return;
@@ -1307,11 +1395,11 @@
     });
     (Array.isArray(raw.products)?raw.products:[]).forEach(function(p){
       if(!p || typeof p!=="object") return;
-      var sellerId=userIds[p.sellerId];
+      var sellerId=refId(p.sellerId,userIds);
       var name=cleanStr(p.name,200), price=cleanNum(p.price);
       if(!sellerId || name.length<1 || !(price>0)) return;
       f.products.push({
-        id:safeId(p.id,"p",productIds), sellerId:sellerId,
+        id:safeId(p.id,"p",productIds), sellerId:sellerId, sellerName:cleanStr(p.sellerName,120),
         code:cleanStr(p.code,30), name:name, price:round2(price), currency:cleanCurrency(p.currency),
         category:cleanStr(p.category,80),
         sizes:(Array.isArray(p.sizes)?p.sizes:[]).map(function(s){ return cleanStr(s,60); }).filter(Boolean).slice(0,20),
@@ -1325,6 +1413,7 @@
                   stock:cleanStock(v.stock)};
         }).filter(Boolean).slice(0,20),
         description:cleanStr(p.description,2000), photo:cleanPhoto(p.photo),
+        cubaAvailability:p.cubaAvailability==="por_encargo" ? "por_encargo" : "en_cuba",
         available:p.available!==false,
         status:["aprobado","pendiente","rechazado"].indexOf(p.status)>=0 ? p.status : "pendiente",
         createdAt:cleanNum(p.createdAt)||Date.now(), updatedAt:cleanNum(p.updatedAt)||Date.now()
@@ -1332,7 +1421,7 @@
     });
     (Array.isArray(raw.orders)?raw.orders:[]).forEach(function(o){
       if(!o || typeof o!=="object") return;
-      var customerId=userIds[o.customerId], sellerId=userIds[o.sellerId];
+      var customerId=refId(o.customerId,userIds), sellerId=refId(o.sellerId,userIds);
       if(!customerId || !sellerId || !Array.isArray(o.items) || !o.items.length) return;
       var items=o.items.map(function(it){
         if(!it || typeof it!=="object") return null;
@@ -1361,7 +1450,9 @@
       var d=(o.delivery && typeof o.delivery==="object") ? o.delivery : {};
       f.orders.push({
         id:safeId(o.id,"o",{}), code:cleanStr(o.code,30)||"PED-?",
-        customerId:customerId, sellerId:sellerId, currency:cleanCurrency(o.currency),
+        customerId:customerId, sellerId:sellerId,
+        customerName:cleanStr(o.customerName,120), sellerName:cleanStr(o.sellerName,120),
+        currency:cleanCurrency(o.currency),
         items:items, subtotal:subtotal, commission:commission,
         net:(typeof o.net==="number" && isFinite(o.net) && o.net>=0) ? round2(o.net) : round2(subtotal-commission),
         stockDeducted:o.stockDeducted===true,
@@ -1377,7 +1468,7 @@
         }).filter(Boolean).slice(0,30),
         messages:(Array.isArray(o.messages)?o.messages:[]).map(function(m){
           if(!m || typeof m!=="object" || !cleanStr(m.text,1000)) return null;
-          return {fromId:userIds[m.fromId]||"", fromName:cleanStr(m.fromName,120),
+          return {fromId:refId(m.fromId,userIds), fromName:cleanStr(m.fromName,120),
                   text:cleanStr(m.text,1000), at:cleanNum(m.at)||Date.now()};
         }).filter(Boolean).slice(0,200),
         commissionPaid:o.commissionPaid===true,
@@ -1391,7 +1482,7 @@
           return {id:(typeof pay.id==="string" && /^[A-Za-z0-9_-]{1,64}$/.test(pay.id)) ? pay.id : uid("pay"),
                   kind:pay.kind, amount:round2(cleanNum(pay.amount)),
                   photo:cleanPhoto(pay.photo), at:cleanNum(pay.at)||Date.now(),
-                  byId:userIds[pay.byId]||"", byName:cleanStr(pay.byName,120),
+                  byId:refId(pay.byId,userIds), byName:cleanStr(pay.byName,120),
                   note:cleanStr(pay.note,500)};
         }).filter(Boolean).slice(0,60)
       });
@@ -1555,7 +1646,7 @@
         if(dirty && localTime>=rTime){ result.push(e); return; }
         if(rTime>localTime){
           var incoming=r.data; incoming.id=e.id; incoming.updatedAt=rTime;
-          ["stock","variants","stockDeducted","commissionAcceptedText","commissionRatesAccepted"].forEach(function(k){
+          ["stock","variants","stockDeducted","commissionAcceptedText","commissionRatesAccepted","cubaAvailability"].forEach(function(k){
             if(!(k in incoming) && e[k]!==undefined) incoming[k]=e[k];
           });
           result.push(incoming);
@@ -1785,7 +1876,7 @@
     this.setAttribute("aria-expanded", open ? "true" : "false");
   });
   function clearCatalogFilters(){
-    $("searchInput").value=""; filterCat=""; filterSeller=""; renderCatalog();
+    $("searchInput").value=""; filterCat=""; filterSeller=""; filterCuba=""; renderCatalog();
   }
   $("seeAllBtn").addEventListener("click",clearCatalogFilters);
   $("shopNowBtn").addEventListener("click",function(){
@@ -1934,6 +2025,9 @@
   $("searchInput").addEventListener("input",renderCatalog);
   $("sortSelect").addEventListener("change",renderCatalog);
   $("sellerFilter").addEventListener("change",function(){ filterSeller=this.value; renderCatalog(); });
+  document.querySelectorAll("#cubaFilter button").forEach(function(b){
+    b.addEventListener("click",function(){ filterCuba=b.getAttribute("data-cuba-filter"); renderCatalog(); });
+  });
 
   function normTxt(s){
     return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -1990,9 +2084,10 @@
       if(!isSellable(p)) return false;
       if(filterCat && !productInCategory(p,filterCat)) return false;
       if(filterSeller && p.sellerId!==filterSeller) return false;
+      if(filterCuba && cubaAvailability(p)!==filterCuba) return false;
       if(q){
         var s=userById(p.sellerId);
-        var hay=(p.name+" "+(p.category||"")+" "+(p.code||"")+" "+shopName(s)).toLowerCase();
+        var hay=(p.name+" "+(p.category||"")+" "+(p.code||"")+" "+shopName(s)+" "+cubaLabel(p)).toLowerCase();
         if(hay.indexOf(q)===-1) return false;
       }
       return true;
@@ -2039,6 +2134,9 @@
       }).join("");
     chips.querySelectorAll("button").forEach(function(b){
       b.addEventListener("click",function(){ filterCat=b.getAttribute("data-cat"); renderCatalog(); });
+    });
+    document.querySelectorAll("#cubaFilter button").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-cuba-filter")===filterCuba ? "true" : "false");
     });
     $("featuredTitle").textContent=filterCat || "Productos destacados";
 
@@ -2091,6 +2189,7 @@
         '<div class="body">'+
           '<h3>'+esc(p.name)+'</h3>'+
           '<span class="seller">Vendido por <b>'+esc(shopName(seller))+'</b></span>'+
+          cubaPillHtml(p)+
           stockLineHtml(p)+
           sizeBtns+
           '<div class="price-row"><span class="price">'+priceHtml(displayPrice(p,sel),p.currency)+'</span>'+
@@ -2132,6 +2231,7 @@
       '<div class="price" id="detailPrice">'+priceHtml(displayPrice(p,sel),p.currency)+'</div>'+
       '<p class="desc">'+esc(p.code||"")+(p.category?" · "+esc(p.category):"")+'</p>'+
       '<p class="desc">Vendido por <b>'+esc(shopName(seller))+'</b></p>'+
+      cubaDetailHtml(p)+
       '<div id="detailStock">'+stockLineHtml(p)+'</div>'+
       (p.description?'<p class="desc">'+esc(p.description)+'</p>':"")+
       (sizes.length?'<label class="f">Variante</label><div class="sizes" id="detailSizes">'+
@@ -2417,8 +2517,8 @@
     $("orderList").innerHTML=list.map(function(o){
       var seller=userById(o.sellerId), customer=userById(o.customerId);
       var who = user.role==="customer"
-        ? "Vendido por "+esc(shopName(seller))
-        : "Cliente: "+esc(customer?customer.name:o.delivery.name)+" · Vendedor: "+esc(shopName(seller));
+        ? "Vendido por "+esc(orderSellerName(o))
+        : "Cliente: "+esc(orderCustomerName(o))+" · Vendedor: "+esc(orderSellerName(o));
       return '<button type="button" class="order-card" data-order="'+esc(o.id)+'">'+
         '<span class="top"><span><span class="code">'+esc(o.code)+'</span>'+
         '<span class="meta" style="display:block">'+who+' · '+fmtDate(o.createdAt)+'</span></span>'+
@@ -2723,8 +2823,8 @@
       '<button type="button" class="close" id="orderClose" aria-label="Cerrar">✕</button>'+
       '<h3 id="orderDetailTitle" class="flush">Pedido '+esc(o.code)+'</h3>'+
       '<p class="desc">'+orderStatusPill(o)+' '+paymentPill(o)+' &nbsp;'+fmtDate(o.createdAt)+'</p>'+
-      '<p class="desc">Cliente: <b>'+esc(customer?customer.name:o.delivery.name)+'</b> · '+esc(o.delivery.phone)+'<br>'+
-      'Vendedor: <b>'+esc(shopName(seller))+'</b>'+(seller?" · "+esc(seller.phone):"")+'<br>'+
+      '<p class="desc">Cliente: <b>'+esc(orderCustomerName(o))+'</b> · '+esc(o.delivery.phone)+'<br>'+
+      'Vendedor: <b>'+esc(orderSellerName(o))+'</b>'+(seller?" · "+esc(seller.phone):"")+'<br>'+
       'Entrega: '+esc(addr)+(o.delivery.note?'<br>Nota: '+esc(o.delivery.note):"")+'</p>'+
       '<ul class="timeline">'+timeline+'</ul>'+
       items+
@@ -2884,11 +2984,20 @@
       : "Al guardarlo queda <b>pendiente</b>: Adrián lo aprueba y entonces se publica en el catálogo. Si editas un producto publicado, vuelve a revisión.";
     $("saveProductBtn").textContent=isOwnerForm ? "Publicar producto" : "Guardar y enviar a revisión";
   }
+  function setCubaChoice(value){
+    formCubaAvailability=value==="por_encargo" ? "por_encargo" : "en_cuba";
+    document.querySelectorAll("#cubaChoice button").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-cuba-choice")===formCubaAvailability ? "true" : "false");
+    });
+  }
+  document.querySelectorAll("#cubaChoice button").forEach(function(b){
+    b.addEventListener("click",function(){ setCubaChoice(b.getAttribute("data-cuba-choice")); });
+  });
   function resetProductForm(){
     editingId=null; pendingPhoto=null; photoTouched=false;
     ["pName","pPrice","pCategory","pSizes","pDesc","pStock"].forEach(function(id){ $(id).value=""; });
     renderVariantEditor([]);
-    $("pCurrency").value="USD"; $("pAvailable").value="1";
+    $("pCurrency").value="USD"; $("pAvailable").value="1"; setCubaChoice("en_cuba");
     ["errPName","errPPrice"].forEach(function(id){ $(id).classList.remove("show"); });
     updateProductFormLabels();
     $("cancelEditBtn").hidden=true;
@@ -2933,6 +3042,7 @@
       variants:variants,
       stock:variants.length ? null : stock,
       description:$("pDesc").value.trim(),
+      cubaAvailability:formCubaAvailability,
       available:$("pAvailable").value==="1",
       status:user.role==="owner" ? "aprobado" : "pendiente", updatedAt:Date.now()
     };
@@ -2963,6 +3073,7 @@
     $("pStock").value=(typeof p.stock==="number") ? p.stock : "";
     renderVariantEditor(productVariants(p));
     $("pDesc").value=p.description||""; $("pAvailable").value=p.available===false?"0":"1";
+    setCubaChoice(cubaAvailability(p));
     pendingPhoto=p.photo||null; photoTouched=false; renderPhotoPrev(); updateCommissionPreview();
     $("productFormTitle").textContent="Editar producto ("+(p.code||"")+")";
     $("saveProductBtn").textContent=(user.role==="owner" ? "Publicar cambios" : "Guardar y enviar a revisión");
@@ -2999,8 +3110,9 @@
       '<div class="info"><b>'+esc(p.name)+'</b>'+
       '<span class="meta">'+esc(p.code||"")+' · '+moneyConvText(p.price,p.currency)+
       (p.category?' · '+esc(p.category):"")+
-      (showSeller?' · '+esc(shopName(seller)):"")+'</span>'+
+      (showSeller?' · '+esc(productSellerName(p)):"")+'</span>'+
       variantMeta+stockMeta+
+      '<span style="display:block">'+cubaPillHtml(p)+'</span>'+
       (seller && seller.role==="owner"
         ? '<span class="meta">Producto del dueño · sin comisión</span>'
         : '<span class="meta">Comisión '+esc(RATE_LABEL[rateBucketForCategory(p.category)])+' '+rate+'% si se vende: '+money(comm,p.currency)+' · Al vendedor: '+money(round2(p.price-comm),p.currency)+'</span>')+
@@ -3073,12 +3185,14 @@
     $("profileName").textContent=user.role==="seller"?shopName(user):user.name;
     $("profileMeta").textContent=(user.role==="seller"?user.name+" · ":"")+user.phone;
     $("profilePills").innerHTML='<span class="pill info">'+roleLabel(user)+'</span> '+sellerStatusPill(user);
+    $("accountDeleteNote").hidden=user.role==="owner";
     $("customerPanel").hidden=user.role!=="customer";
     $("sellerPanel").hidden=!(user.role==="seller" || user.role==="owner");
     $("ownerPanel").hidden=user.role!=="owner";
 
     if(user.role==="seller" || user.role==="owner") renderSeller(user);
     if(user.role==="owner") renderOwner();
+    else ["pendingSellerList","allSellerList","allCustomerList"].forEach(function(id){ $(id).innerHTML=""; });
   }
 
   function renderSeller(user){
@@ -3117,7 +3231,7 @@
     newOrders.slice().sort(function(a,b){ return a.createdAt-b.createdAt; }).forEach(function(o){
       var customer=userById(o.customerId);
       alerts.push({kind:"order",id:o.id,title:"🛎️ Pedido nuevo "+o.code,
-        meta:(customer?customer.name:o.delivery.name)+" · "+orderItemsText(o)+" · "+money(o.subtotal,o.currency)+" · "+fmtDate(o.createdAt),
+        meta:orderCustomerName(o)+" · "+orderItemsText(o)+" · "+money(o.subtotal,o.currency)+" · "+fmtDate(o.createdAt),
         action:"Ver pedido"});
     });
     readyOrders.filter(function(o){ return o.status==="confirmado"; }).forEach(function(o){
@@ -3254,7 +3368,69 @@
       '<span style="display:block;margin-top:5px">'+sellerStatusPill(u)+'</span></div>'+
       '<div class="acts">'+actsHtml+'</div></div>';
   }
+  /* ---------- eliminar cuentas: SOLO el dueño ----------
+     Ningún vendedor ni cliente puede eliminar su cuenta (ni la de nadie):
+     no hay botón para ellos y deleteAccount lo bloquea aunque se invoque.
+     El dueño tampoco puede eliminar su propia cuenta de dueño. */
+  function canDeleteAccount(target){
+    var user=me();
+    return !!user && user.role==="owner" && !!target && target.role!=="owner" && target.id!==user.id;
+  }
+  /* Solo se usa en las listas del panel del dueño; al tocarlo y al borrar
+     se vuelve a comprobar canDeleteAccount, así que un vendedor/cliente
+     nunca puede eliminar cuentas aunque el botón llegara a su pantalla. */
+  function deleteAccountBtn(u){
+    return (u && u.role!=="owner")
+      ? '<button type="button" class="btn small danger" data-delete-account="'+esc(u.id)+'">Eliminar cuenta</button>'
+      : "";
+  }
+  function deleteAccount(id){
+    var target=userById(id);
+    if(!canDeleteAccount(target)){ toast("Solo Adrián, el dueño, puede eliminar cuentas"); return false; }
+    var label=target.name+" ("+roleLabel(target).toLowerCase()+")";
+    /* El historial se conserva: pedidos, comprobantes y productos quedan,
+       con el nombre guardado; los productos dejan de venderse solos
+       porque su vendedor ya no existe (isSellable). */
+    state.orders.forEach(function(o){
+      if(o.customerId===target.id && !o.customerName) o.customerName=target.name;
+      if(o.sellerId===target.id && !o.sellerName) o.sellerName=shopName(target);
+    });
+    state.products.forEach(function(prod){
+      if(prod.sellerId===target.id && !prod.sellerName) prod.sellerName=shopName(target);
+    });
+    state.users=state.users.filter(function(u){ return u.id!==target.id; });
+    if(state.sessionUserId===target.id) state.sessionUserId=null;
+    /* save() detecta la cuenta que falta y crea su tombstone en
+       tc_accounts: la eliminación se sincroniza a Supabase y la cuenta
+       no reaparece al sincronizar ni al recargar. */
+    save(); render();
+    toast("Cuenta eliminada ✔️ "+label);
+    return true;
+  }
+  function bindDeleteAccountActions(container){
+    container.querySelectorAll("[data-delete-account]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var u=userById(b.getAttribute("data-delete-account"));
+        if(!canDeleteAccount(u)){ toast("Solo Adrián, el dueño, puede eliminar cuentas"); return; }
+        askConfirm("Eliminar la cuenta de "+u.name,
+          "Vas a eliminar la cuenta de "+u.name+" ("+roleLabel(u).toLowerCase()+", "+u.phone+"). Ya no podrá entrar con esa cuenta."+
+          (u.role==="seller" ? " Sus productos dejarán de verse en el catálogo." : "")+
+          " Los pedidos y comprobantes ya hechos se conservan en el historial.",
+          function(){ deleteAccount(u.id); });
+      });
+    });
+  }
+  function customerRow(u){
+    var orders=state.orders.filter(function(o){ return o.customerId===u.id; }).length;
+    return '<div class="row-item"><span class="avatar" aria-hidden="true">'+esc(initials(u.name))+'</span>'+
+      '<div class="info"><b>'+esc(u.name)+'</b>'+
+      '<span class="meta">'+esc(u.phone)+' · desde '+fmtDate(u.createdAt)+'</span>'+
+      '<span class="meta">'+orders+' pedido(s)</span>'+
+      '<span style="display:block;margin-top:5px"><span class="pill info">Cliente</span></span></div>'+
+      '<div class="acts">'+deleteAccountBtn(u)+'</div></div>';
+  }
   function bindSellerActions(container){
+    bindDeleteAccountActions(container);
     container.querySelectorAll("[data-approve-seller]").forEach(function(b){
       b.addEventListener("click",function(){
         var u=userById(b.getAttribute("data-approve-seller"));
@@ -3305,7 +3481,8 @@
     $("pendingSellerEmpty").style.display=pendingSellers.length?"none":"";
     $("pendingSellerList").innerHTML=pendingSellers.map(function(u){
       return sellerRow(u,'<button type="button" class="btn small ok" data-approve-seller="'+esc(u.id)+'">Aprobar</button>'+
-        '<button type="button" class="btn small danger" data-reject-seller="'+esc(u.id)+'">No aprobar</button>');
+        '<button type="button" class="btn small danger" data-reject-seller="'+esc(u.id)+'">No aprobar</button>'+
+        deleteAccountBtn(u));
     }).join("");
     bindSellerActions($("pendingSellerList"));
 
@@ -3330,9 +3507,9 @@
       var seller=userById(o.sellerId), customer=userById(o.customerId);
       var action=paymentStatus(o)==="en_revision"
         ? "Confirmar comprobante de "+money(o.subtotal,o.currency)
-        : "Transferir "+money(o.net,o.currency)+" a "+shopName(seller)+" y subir comprobante";
+        : "Transferir "+money(o.net,o.currency)+" a "+orderSellerName(o)+" y subir comprobante";
       return '<div class="row-item"><div class="info"><b>'+esc(o.code)+' · '+esc(action)+'</b>'+
-        '<span class="meta">Cliente: '+esc(customer?customer.name:o.delivery.name)+' · Vendedor: '+esc(shopName(seller))+' · '+fmtDate(o.createdAt)+'</span>'+
+        '<span class="meta">Cliente: '+esc(orderCustomerName(o))+' · Vendedor: '+esc(orderSellerName(o))+' · '+fmtDate(o.createdAt)+'</span>'+
         '<span style="display:block;margin-top:5px">'+paymentPill(o)+'</span></div>'+
         '<div class="acts"><button type="button" class="btn small primary" data-open-order="'+esc(o.id)+'">Atender</button></div></div>';
     }).join("");
@@ -3380,9 +3557,16 @@
       if(u.sellerStatus==="aprobado") acts='<button type="button" class="btn small danger" data-block-seller="'+esc(u.id)+'">Bloquear</button>';
       else if(u.sellerStatus==="bloqueado") acts='<button type="button" class="btn small ok" data-unblock-seller="'+esc(u.id)+'">Desbloquear</button>';
       else if(u.sellerStatus==="rechazado") acts='<button type="button" class="btn small ok" data-approve-seller="'+esc(u.id)+'">Aprobar</button>';
+      acts+=deleteAccountBtn(u);
       return sellerRow(u,acts);
     }).join("");
     bindSellerActions($("allSellerList"));
+
+    var customers=state.users.filter(function(u){ return u.role==="customer"; });
+    $("allCustomerCount").textContent=customers.length;
+    $("allCustomerEmpty").style.display=customers.length?"none":"";
+    $("allCustomerList").innerHTML=customers.map(customerRow).join("");
+    bindDeleteAccountActions($("allCustomerList"));
 
     $("allProductCount").textContent=state.products.length;
     $("allProductEmpty").style.display=state.products.length?"none":"";
@@ -3491,7 +3675,7 @@
   });
   $("wipeBtn").addEventListener("click",function(){
     askConfirm("Borrar todo","Se borrarán cuentas, productos, pedidos, pagos y comprobantes también online, para todos los teléfonos. Si no exportaste un respaldo, no se podrá recuperar.",function(){
-      state=freshState(); selectedSize={}; filterCat=""; filterSeller=""; orderFilter="";
+      state=freshState(); selectedSize={}; filterCat=""; filterSeller=""; filterCuba=""; orderFilter="";
       resetProductForm(); save(); toast("Todo borrado. Empieza creando tu cuenta de dueño.");
       go("catalogo");
     });
