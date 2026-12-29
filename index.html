@@ -61,13 +61,16 @@
     pointer-events:none;
   }
   nav.tabs .row{
-    pointer-events:auto;display:flex;max-width:560px;margin:0 auto;background:var(--surface);
+    pointer-events:auto;display:flex;max-width:620px;margin:0 auto;background:var(--surface);
     border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:7px;
   }
   nav.tabs button{
-    flex:1;background:none;border:0;min-height:56px;padding:7px 2px 5px;color:var(--muted);border-radius:20px;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.76rem;font-weight:600;position:relative;
+    flex:1 1 0;min-width:0;background:none;border:0;min-height:58px;padding:7px 1px 5px;color:var(--muted);border-radius:20px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.71rem;line-height:1.15;font-weight:600;position:relative;text-align:center;
   }
+  nav.tabs button span{max-width:100%}
+  @media(max-width:380px){nav.tabs button{font-size:.67rem}}
+  #productFormPanel,#myProductsListPanel{scroll-margin-top:112px}
   nav.tabs button[aria-current="page"]{color:var(--brand-dark);background:var(--brand-soft)}
   nav.tabs .badge{position:absolute;top:3px;right:calc(50% - 25px);background:var(--brand);color:#fff;border-radius:999px;min-width:19px;height:19px;font-size:.68rem;font-weight:700;display:grid;place-items:center;padding:0 5px}
   nav.tabs .badge[hidden]{display:none}
@@ -664,7 +667,7 @@
       <div id="sellerPanel" hidden>
         <div class="warn-box" id="sellerPendingBox" hidden>
           <b>Tu cuenta de vendedor está pendiente de aprobación.</b><br>
-          Adrián, el dueño, tiene que aprobarte. Cuando lo haga, podrás subir tus productos desde aquí.
+          Adrián, el dueño, tiene que aprobarte. Cuando lo haga, podrás subir tus productos desde la pestaña «Mis productos».
         </div>
         <div class="warn-box" id="sellerRejectedBox" hidden>
           <b>Tu cuenta de vendedor no fue aprobada.</b><br>
@@ -698,85 +701,6 @@
               </div>
             </div>
             <button class="btn primary block" type="button" id="savePayoutBtn" style="margin-top:14px">Guardar mi tarjeta</button>
-          </div>
-
-          <div class="panel">
-            <h3 id="productFormTitle">＋ Agregar producto</h3>
-            <p class="hint" id="productFormHint">Al guardarlo queda <b>pendiente</b>: Adrián lo aprueba y entonces se publica en el catálogo. Si editas un producto publicado, vuelve a revisión.</p>
-            <label class="f" for="pName">Nombre del producto</label>
-            <input type="text" id="pName" placeholder="Ej.: Vestido floral de verano" />
-            <p class="field-err" id="errPName">Escribe el nombre del producto.</p>
-            <div class="cols">
-              <div>
-                <label class="f" for="pPrice">Precio</label>
-                <div class="price-row-form">
-                  <input type="number" id="pPrice" inputmode="decimal" min="0" step="0.01" placeholder="0.00" />
-                  <select class="inp" id="pCurrency" aria-label="Moneda">
-                    <option value="USD">USD $</option>
-                    <option value="CUP">CUP</option>
-                    <option value="EUR">EUR €</option>
-                  </select>
-                </div>
-                <p class="field-err" id="errPPrice">Escribe un precio mayor que cero.</p>
-                <p class="sub tight" id="commissionPreview" style="margin-top:8px"></p>
-              </div>
-              <div>
-                <label class="f" for="pCategory">Categoría <span class="opt">(opcional)</span></label>
-                <input type="text" id="pCategory" placeholder="Ej.: Ropa, Calzado, Hogar…" list="catList" />
-                <datalist id="catList"></datalist>
-              </div>
-            </div>
-            <label class="f" for="pStock">Cantidad disponible (stock) <span class="opt">(vacío = sin límite)</span></label>
-            <input type="number" id="pStock" inputmode="numeric" min="0" step="1" placeholder="Ej.: 10 · vacío si no llevas contador" />
-            <p class="sub tight" style="margin-top:6px">Al confirmarse el pago de un pedido se descuenta solo lo vendido. A 0 se marca <b>Agotado</b>. Si pones variantes abajo, el stock va en cada variante y este campo se ignora.</p>
-            <label class="f">Variantes con precio y stock propio <span class="opt">(opcional: talla, color…)</span></label>
-            <div class="variant-editor">
-              <p class="hint" style="margin:0 0 4px">Ej.: M / Rojo. Precio vacío = el precio del producto. Stock vacío = sin límite en esa variante.</p>
-              <div id="variantList"></div>
-              <button class="btn small" type="button" id="addVariantBtn" style="margin-top:10px">＋ Agregar variante</button>
-            </div>
-            <label class="f" for="pSizes">Tallas simples sin stock propio <span class="opt">(opcional, separadas por comas; solo si no usas variantes)</span></label>
-            <input type="text" id="pSizes" placeholder="Ej.: S, M, L, XL" />
-            <label class="f" for="pDesc">Descripción <span class="opt">(opcional)</span></label>
-            <textarea id="pDesc" placeholder="Tela, colores, detalles, entrega…"></textarea>
-            <label class="f">Foto del producto <span class="opt">(opcional)</span></label>
-            <div class="photo-pick">
-              <div class="prev" id="photoPrev"><span>Sin foto</span></div>
-              <div class="acts">
-                <label class="btn" for="pPhoto" style="cursor:pointer">Elegir foto</label>
-                <input type="file" id="pPhoto" class="sr" accept="image/*" />
-                <button class="btn danger small" type="button" id="removePhotoBtn" hidden>Quitar foto</button>
-                <span class="note" id="photoNote">La foto se comprime automáticamente para que cargue rápido.</span>
-              </div>
-            </div>
-            <label class="f">¿Está en Cuba o es por encargo?</label>
-            <div class="cuba-choice" id="cubaChoice" role="group" aria-label="Disponibilidad en Cuba del producto">
-              <button type="button" data-cuba-choice="en_cuba" aria-pressed="true">
-                <b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>Disponible en Cuba</b>
-                <span>Ya está en Cuba, listo para entregar.</span>
-              </button>
-              <button type="button" data-cuba-choice="por_encargo" aria-pressed="false">
-                <b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Por encargo</b>
-                <span>No está en Cuba todavía; se trae por encargo.</span>
-              </button>
-            </div>
-            <p class="sub tight" style="margin-top:6px">Esta etiqueta se ve en la tarjeta del producto y el cliente puede filtrar por ella en el catálogo.</p>
-            <label class="f" for="pAvailable">¿Se puede pedir ahora?</label>
-            <select class="inp" id="pAvailable">
-              <option value="1">Sí, se puede pedir</option>
-              <option value="0">Agotado (se ve, pero no se puede pedir)</option>
-            </select>
-            <div class="btnrow" style="margin-top:18px">
-              <button class="btn primary" type="button" id="saveProductBtn">Guardar y enviar a revisión</button>
-              <button class="btn" type="button" id="cancelEditBtn" hidden>Cancelar edición</button>
-            </div>
-          </div>
-
-          <div class="panel">
-            <h3>Mis productos (<span id="myProductCount">0</span>)</h3>
-            <p class="hint" id="myProductsHint">La comisión del dueño depende de la categoría de cada producto; la ves calculada en cada pedido.</p>
-            <div id="myProductList"></div>
-            <p class="sub" id="myProductEmpty" style="margin:0">Aún no has subido productos. Sube el primero con el formulario de arriba.</p>
           </div>
         </div>
       </div>
@@ -893,6 +817,99 @@
       </div>
     </div>
   </section>
+  <!-- ================= MIS PRODUCTOS (dueño y vendedor) ================= -->
+  <section class="view" id="view-mis-productos" aria-label="Mis productos" hidden>
+    <h2 class="section">Mis productos</h2>
+    <p class="sub" id="myProductsSub">Aquí gestionas solo tus productos: agregar, editar, stock, variantes y disponibilidad en Cuba.</p>
+    <div class="warn-box" id="myProductsNotice" hidden></div>
+    <div id="myProductsWork" hidden>
+      <div class="btnrow" style="margin-bottom:14px">
+        <button class="btn primary" type="button" id="myProductsAddBtn">＋ Agregar producto</button>
+      </div>
+      <div class="panel" id="myProductsListPanel">
+        <h3>Tus productos (<span id="myProductCount">0</span>)</h3>
+        <p class="hint" id="myProductsHint">La comisión del dueño depende de la categoría de cada producto; la ves calculada en cada pedido.</p>
+        <div id="myProductList"></div>
+        <div class="empty" id="myProductEmpty" style="padding:28px 18px">
+          <div class="big" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 11 3H4v7l9.6 10.4a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0 0-2.8z"/><circle cx="8" cy="7" r="1.6"/></svg></div>
+          <h3>Todavía no tienes productos</h3>
+          <p>Sube el primero con su foto, precio, stock, variantes y si está disponible en Cuba o es por encargo.</p>
+          <button class="btn primary" type="button" id="myProductEmptyAddBtn">＋ Agregar producto</button>
+        </div>
+      </div>
+      <div class="panel" id="productFormPanel">
+        <h3 id="productFormTitle">＋ Agregar producto</h3>
+        <p class="hint" id="productFormHint">Al guardarlo queda <b>pendiente</b>: Adrián lo aprueba y entonces se publica en el catálogo. Si editas un producto publicado, vuelve a revisión.</p>
+        <label class="f" for="pName">Nombre del producto</label>
+        <input type="text" id="pName" placeholder="Ej.: Vestido floral de verano" />
+        <p class="field-err" id="errPName">Escribe el nombre del producto.</p>
+        <div class="cols">
+          <div>
+            <label class="f" for="pPrice">Precio</label>
+            <div class="price-row-form">
+              <input type="number" id="pPrice" inputmode="decimal" min="0" step="0.01" placeholder="0.00" />
+              <select class="inp" id="pCurrency" aria-label="Moneda">
+                <option value="USD">USD $</option>
+                <option value="CUP">CUP</option>
+                <option value="EUR">EUR €</option>
+              </select>
+            </div>
+            <p class="field-err" id="errPPrice">Escribe un precio mayor que cero.</p>
+            <p class="sub tight" id="commissionPreview" style="margin-top:8px"></p>
+          </div>
+          <div>
+            <label class="f" for="pCategory">Categoría <span class="opt">(opcional)</span></label>
+            <input type="text" id="pCategory" placeholder="Ej.: Ropa, Calzado, Hogar…" list="catList" />
+            <datalist id="catList"></datalist>
+          </div>
+        </div>
+        <label class="f" for="pStock">Cantidad disponible (stock) <span class="opt">(vacío = sin límite)</span></label>
+        <input type="number" id="pStock" inputmode="numeric" min="0" step="1" placeholder="Ej.: 10 · vacío si no llevas contador" />
+        <p class="sub tight" style="margin-top:6px">Al confirmarse el pago de un pedido se descuenta solo lo vendido. A 0 se marca <b>Agotado</b>. Si pones variantes abajo, el stock va en cada variante y este campo se ignora.</p>
+        <label class="f">Variantes con precio y stock propio <span class="opt">(opcional: talla, color…)</span></label>
+        <div class="variant-editor">
+          <p class="hint" style="margin:0 0 4px">Ej.: M / Rojo. Precio vacío = el precio del producto. Stock vacío = sin límite en esa variante.</p>
+          <div id="variantList"></div>
+          <button class="btn small" type="button" id="addVariantBtn" style="margin-top:10px">＋ Agregar variante</button>
+        </div>
+        <label class="f" for="pSizes">Tallas simples sin stock propio <span class="opt">(opcional, separadas por comas; solo si no usas variantes)</span></label>
+        <input type="text" id="pSizes" placeholder="Ej.: S, M, L, XL" />
+        <label class="f" for="pDesc">Descripción <span class="opt">(opcional)</span></label>
+        <textarea id="pDesc" placeholder="Tela, colores, detalles, entrega…"></textarea>
+        <label class="f">Foto del producto <span class="opt">(opcional)</span></label>
+        <div class="photo-pick">
+          <div class="prev" id="photoPrev"><span>Sin foto</span></div>
+          <div class="acts">
+            <label class="btn" for="pPhoto" style="cursor:pointer">Elegir foto</label>
+            <input type="file" id="pPhoto" class="sr" accept="image/*" />
+            <button class="btn danger small" type="button" id="removePhotoBtn" hidden>Quitar foto</button>
+            <span class="note" id="photoNote">La foto se comprime automáticamente para que cargue rápido.</span>
+          </div>
+        </div>
+        <label class="f">¿Está en Cuba o es por encargo?</label>
+        <div class="cuba-choice" id="cubaChoice" role="group" aria-label="Disponibilidad en Cuba del producto">
+          <button type="button" data-cuba-choice="en_cuba" aria-pressed="true">
+            <b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>Disponible en Cuba</b>
+            <span>Ya está en Cuba, listo para entregar.</span>
+          </button>
+          <button type="button" data-cuba-choice="por_encargo" aria-pressed="false">
+            <b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Por encargo</b>
+            <span>No está en Cuba todavía; se trae por encargo.</span>
+          </button>
+        </div>
+        <p class="sub tight" style="margin-top:6px">Esta etiqueta se ve en la tarjeta del producto y el cliente puede filtrar por ella en el catálogo.</p>
+        <label class="f" for="pAvailable">¿Se puede pedir ahora?</label>
+        <select class="inp" id="pAvailable">
+          <option value="1">Sí, se puede pedir</option>
+          <option value="0">Agotado (se ve, pero no se puede pedir)</option>
+        </select>
+        <div class="btnrow" style="margin-top:18px">
+          <button class="btn primary" type="button" id="saveProductBtn">Guardar y enviar a revisión</button>
+          <button class="btn" type="button" id="cancelEditBtn" hidden>Cancelar edición</button>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <nav class="tabs" aria-label="Secciones">
@@ -910,6 +927,10 @@
       <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
       Pedidos
       <span class="badge" id="navOrderCount" hidden>0</span>
+    </button>
+    <button type="button" data-view="mis-productos" id="navMyProducts" hidden>
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 11 3H4v7l9.6 10.4a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0 0-2.8z"/><circle cx="8" cy="7" r="1.6"/></svg>
+      <span>Mis productos</span>
     </button>
     <button type="button" data-view="cuenta">
       <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
@@ -1852,9 +1873,14 @@
 
 
   /* ---------- navegación ---------- */
+  function canSeeMyProducts(){
+    var user=me();
+    return !!user && (user.role==="owner" || user.role==="seller");
+  }
   function go(v){
+    if(v==="mis-productos" && !canSeeMyProducts()) v="cuenta";
     view=v;
-    ["catalogo","carrito","pedidos","cuenta"].forEach(function(name){ $("view-"+name).hidden = name!==v; });
+    ["catalogo","carrito","pedidos","mis-productos","cuenta"].forEach(function(name){ $("view-"+name).hidden = name!==v; });
     document.querySelectorAll("nav.tabs button[data-view]").forEach(function(b){
       if(b.getAttribute("data-view")===v) b.setAttribute("aria-current","page");
       else b.removeAttribute("aria-current");
@@ -1897,18 +1923,24 @@
     var user=me();
     if(!user){
       go("cuenta");
-      if(!owner()){ showRegister("owner"); toast("Primero crea tu cuenta de dueño; al entrar verás el formulario para agregar productos."); }
+      if(!owner()){ showRegister("owner"); toast("Primero crea tu cuenta de dueño; al entrar verás la pestaña «Mis productos» para agregarlos."); }
       else { showRegister("seller"); toast("Crea tu cuenta de vendedor o entra con la tuya para agregar productos."); }
       return;
     }
     if(user.role==="customer"){ go("cuenta"); toast("Tu cuenta es de cliente. Para vender necesitas una cuenta de vendedor aprobada por Adrián."); return; }
     if(user.role==="seller" && user.sellerStatus!=="aprobado"){ go("cuenta"); toast("Tu cuenta de vendedor aún no está aprobada por Adrián."); return; }
-    go("cuenta");
-    var form=$("productFormTitle");
-    if(form) form.scrollIntoView({block:"start"});
-    $("pName").focus();
+    go("mis-productos");
+    focusProductForm(false);
+  }
+  function focusProductForm(reset){
+    if(reset) resetProductForm();
+    var panel=$("productFormPanel");
+    if(panel) panel.scrollIntoView({block:"start"});
+    $("pName").focus({preventScroll:true});
   }
   $("addProductBtn").addEventListener("click",goAddProduct);
+  $("myProductsAddBtn").addEventListener("click",function(){ focusProductForm(true); });
+  $("myProductEmptyAddBtn").addEventListener("click",function(){ focusProductForm(true); });
 
   /* ---------- cuentas ---------- */
   function showAuth(which){
@@ -1991,7 +2023,7 @@
     $("regPass").value="";
     $("regAgreement").checked=false;
     toast(registerRole==="seller" ? "Cuenta creada. Adrián tiene que aprobarte como vendedor." :
-          registerRole==="owner" ? "Cuenta de dueño creada ✔️ Agrega tu primer producto con el formulario de abajo." : "Cuenta creada ✔️ Ya puedes pedir.");
+          registerRole==="owner" ? "Cuenta de dueño creada ✔️ Agrega tu primer producto en la pestaña «Mis productos»." : "Cuenta creada ✔️ Ya puedes pedir.");
     render();
     });
   });
@@ -3061,6 +3093,8 @@
       if(save()) toast(user.role==="owner" ? "Producto publicado en el catálogo ✔️" : "Producto enviado a revisión ✔️");
     }
     resetProductForm(); render();
+    var listPanel=$("myProductsListPanel");
+    if(listPanel) listPanel.scrollIntoView({block:"start"});
   });
 
   function editProduct(id){
@@ -3078,7 +3112,8 @@
     $("productFormTitle").textContent="Editar producto ("+(p.code||"")+")";
     $("saveProductBtn").textContent=(user.role==="owner" ? "Publicar cambios" : "Guardar y enviar a revisión");
     $("cancelEditBtn").hidden=false;
-    window.scrollTo(0,0); $("pName").focus();
+    if(view!=="mis-productos") go("mis-productos");
+    focusProductForm(false);
   }
 
   function productRow(p, actsHtml, showSeller, showStockTools){
@@ -3176,9 +3211,15 @@
     $("accountTitle").textContent=!user?"Tu cuenta":user.role==="owner"?"Panel del dueño":user.role==="seller"?"Mi tienda":"Tu cuenta";
     $("accountSub").textContent=!user?"Entra como cliente, vendedor o dueño.":
       user.role==="owner"?"Tú ves todo: vendedores, productos, pedidos, pagos y comprobantes.":
-      user.role==="seller"?"Sube tus productos y atiende tus pedidos.":
+      user.role==="seller"?"Tus métricas, alertas y tarjeta. Tus productos están en su pestaña.":
       "Compra y sigue tus pedidos dentro de la app.";
     $("navAccountLabel").textContent=!user?"Cuenta":user.role==="owner"?"Dueño":user.role==="seller"?"Mi tienda":"Cuenta";
+    $("navMyProducts").hidden=!canSeeMyProducts();
+    if(!canSeeMyProducts()){
+      $("myProductsWork").hidden=true;
+      $("myProductsNotice").hidden=true;
+      if(view==="mis-productos") go("cuenta");
+    }
     if(!user) return;
 
     $("profileAvatar").textContent=initials(user.name);
@@ -3201,7 +3242,20 @@
     $("sellerRejectedBox").hidden=user.sellerStatus!=="rechazado";
     $("sellerBlockedBox").hidden=user.sellerStatus!=="bloqueado";
     $("sellerWork").hidden=!approved;
-    if(!approved) return;
+    $("myProductsWork").hidden=!approved;
+    $("myProductsNotice").hidden=approved;
+    $("myProductsSub").textContent=user.role==="owner"
+      ? "Estos son solo tus productos: se publican directo, sin comisión. Los de los vendedores se aprueban en el panel del dueño."
+      : "Aquí gestionas solo tus productos: agregar, editar, stock, variantes y disponibilidad en Cuba.";
+    if(!approved){
+      $("myProductsNotice").innerHTML=
+        user.sellerStatus==="pendiente"
+          ? "<b>Tu cuenta de vendedor está pendiente de aprobación.</b><br>Adrián, el dueño, tiene que aprobarte. Cuando lo haga, podrás agregar tus productos desde esta pestaña."
+          : user.sellerStatus==="bloqueado"
+          ? "<b>Tu tienda está bloqueada por el dueño.</b><br>Tus productos no se ven en el catálogo. Habla con Adrián para resolverlo."
+          : "<b>Tu cuenta de vendedor no fue aprobada.</b><br>Habla con Adrián si crees que fue un error.";
+      return;
+    }
     updateProductFormLabels();
     var mine=state.products.filter(function(p){ return p.sellerId===user.id; });
     var myOrders=state.orders.filter(function(o){ return o.sellerId===user.id; });
@@ -3242,8 +3296,8 @@
       var out=isOutOfStock(prod);
       alerts.push({kind:"product",id:prod.id,
         title:(out?"⛔ Agotado: ":"⚠️ Stock bajo: ")+prod.name,
-        meta:out ? "No se puede pedir hasta que sumes stock abajo en «Mis productos»."
-                 : stockLabel(prod)+" · suma stock abajo en «Mis productos» antes de que se acabe.",
+        meta:out ? "No se puede pedir hasta que sumes stock en la pestaña «Mis productos»."
+                 : stockLabel(prod)+" · suma stock en la pestaña «Mis productos» antes de que se acabe.",
         action:"Editar"});
     });
     mine.filter(function(prod){ return prod.status==="pendiente"; }).forEach(function(prod){
