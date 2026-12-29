@@ -316,6 +316,33 @@
   .toast.show{opacity:1;transform:translate(-50%,0)}
   @media (prefers-reduced-motion: reduce){.toast{transition:none}}
 
+  /* ---------- stock, variantes, métricas y alertas ---------- */
+  .stock-line{display:block;font-size:.83rem;font-weight:700;color:var(--brand-dark);margin-top:2px}
+  .stock-line.low{color:var(--warn)}
+  .stock-line.out{color:var(--danger)}
+  .sizes button:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-through}
+  .variant-editor{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:6px;background:var(--surface2)}
+  .variant-editor .hint{margin-bottom:10px}
+  .variant-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .variant-row:last-of-type{border-bottom:0}
+  .variant-row .v-name{grid-column:1/-1}
+  .variant-row label{font-size:.8rem;font-weight:600;color:var(--muted);display:block}
+  .variant-row input{margin-top:3px;min-height:46px}
+  .variant-row .v-remove{align-self:end;min-height:46px}
+  @media(min-width:640px){.variant-row{grid-template-columns:1.4fr 1fr 1fr auto}.variant-row .v-name{grid-column:auto}}
+  .stock-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:9px;width:100%}
+  .stock-tools input[type="number"]{width:86px;min-height:42px;padding:6px 10px}
+  .stock-tools select{flex:1 1 130px;min-height:42px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 10px;max-width:100%}
+  .alerts-panel{border-color:var(--warn)}
+  .alert-item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .alert-item:last-child{border-bottom:0;padding-bottom:2px}
+  .alert-item .info{flex:1;min-width:190px}
+  .alert-item .info b{display:block;line-height:1.3}
+  .alert-item .meta{color:var(--muted);font-size:.87rem;display:block;margin-top:2px}
+  .rate-grid{display:grid;grid-template-columns:1fr;gap:0 12px}
+  @media(min-width:640px){.rate-grid{grid-template-columns:1fr 1fr}}
+  .stat small{display:block;color:var(--muted);font-size:.8rem;font-weight:600;margin-top:2px}
+
   /* ---------- pagos y comprobantes ---------- */
   .pay-box{background:var(--brand-soft);border-radius:16px;padding:14px 16px;margin:14px 0}
   .pay-box h4{margin:0 0 6px;font-size:1rem}
@@ -382,7 +409,7 @@
     <div class="banner" id="setupBanner" hidden>
       <div class="grow">
         <b>Primero crea tu cuenta de dueño, Adrián</b>
-        <p>Con ella apruebas vendedores y productos, recibes el pago de los clientes, descuentas tu 10% y transfieres el resto al vendedor.</p>
+        <p>Con ella apruebas vendedores y productos, recibes el pago de los clientes, descuentas tu comisión según la categoría y transfieres el resto al vendedor.</p>
       </div>
       <button class="btn primary" type="button" id="setupOwnerBtn">Crear cuenta de dueño</button>
     </div>
@@ -399,7 +426,7 @@
         </button>
         <button class="add-product" type="button" id="addProductBtn">＋ Agregar producto</button>
       </div>
-      <p class="add-note" id="addProductNote">¿Vendes algo? Toca el botón y sube tu producto con foto, precio y tallas.</p>
+      <p class="add-note" id="addProductNote">¿Vendes algo? Toca el botón y sube tu producto con foto, precio, stock y variantes.</p>
     </div>
 
     <p class="rate-line" id="rateLine" hidden></p>
@@ -559,12 +586,13 @@
             <p>Al registrarte como vendedor en Tienda Cuba, aceptas este acuerdo con Adrián, el dueño de la tienda:</p>
             <ul>
               <li>El cliente le paga a <b>Adrián</b>, no a ti directamente, y sube la foto del comprobante en el pedido.</li>
-              <li>Adrián confirma que recibió el pago, descuenta su <b>comisión del 10%</b> y te transfiere el resto a tu tarjeta.</li>
+              <li>Adrián confirma que recibió el pago, descuenta su <b>comisión según la categoría</b> del producto y te transfiere el resto a tu tarjeta.</li>
+              <li id="agreementRatesItem">Comisiones vigentes: <b id="agreementRatesText"></b>.</li>
               <li>Ambos comprobantes quedan guardados en el pedido como evidencia: el del cliente lo ven Adrián y tú; el de tu pago lo ven tú y Adrián.</li>
             </ul>
             <label for="regAgreement">
-              <input type="checkbox" id="regAgreement" aria-label="Acepto que Adrián reciba el pago del cliente, descuente su 10% de comisión y me transfiera el resto" aria-describedby="errAgreement" />
-              <span>Acepto que Adrián reciba el pago del cliente, descuente su 10% de comisión y me transfiera el resto.</span>
+              <input type="checkbox" id="regAgreement" aria-label="Acepto que Adrián reciba el pago del cliente, descuente su comisión según la categoría y me transfiera el resto" aria-describedby="errAgreement" />
+              <span id="agreementCheckText">Acepto que Adrián reciba el pago del cliente, descuente su comisión según la categoría y me transfiera el resto.</span>
             </label>
             <p class="field-err" id="errAgreement">Tienes que aceptar el acuerdo de comisión para crear tu cuenta de vendedor.</p>
           </div>
@@ -619,10 +647,14 @@
 
         <div id="sellerWork" hidden>
           <div class="stats" id="sellerStats"></div>
+          <div class="panel alerts-panel" id="sellerAlertsPanel">
+            <h3>Alertas prioritarias</h3>
+            <div id="sellerAlerts"></div>
+          </div>
 
           <div class="panel" id="sellerPayoutPanel">
             <h3>Tarjeta donde recibes tu dinero</h3>
-            <p class="hint">El cliente le paga a Adrián; él descuenta su 10% y te transfiere el resto a esta tarjeta. Solo Adrián y tú la ven.</p>
+            <p class="hint">El cliente le paga a Adrián; él descuenta su comisión según la categoría y te transfiere el resto a esta tarjeta. Solo Adrián y tú la ven.</p>
             <label class="f" for="sellerPayoutCard">Número de tarjeta</label>
             <input type="text" id="sellerPayoutCard" inputmode="numeric" autocomplete="off" placeholder="Ej.: 9200 0000 0000 0000" />
             <div class="cols">
@@ -664,7 +696,16 @@
                 <datalist id="catList"></datalist>
               </div>
             </div>
-            <label class="f" for="pSizes">Tallas o variantes <span class="opt">(opcional, separadas por comas)</span></label>
+            <label class="f" for="pStock">Cantidad disponible (stock) <span class="opt">(vacío = sin límite)</span></label>
+            <input type="number" id="pStock" inputmode="numeric" min="0" step="1" placeholder="Ej.: 10 · vacío si no llevas contador" />
+            <p class="sub tight" style="margin-top:6px">Al confirmarse el pago de un pedido se descuenta solo lo vendido. A 0 se marca <b>Agotado</b>. Si pones variantes abajo, el stock va en cada variante y este campo se ignora.</p>
+            <label class="f">Variantes con precio y stock propio <span class="opt">(opcional: talla, color…)</span></label>
+            <div class="variant-editor">
+              <p class="hint" style="margin:0 0 4px">Ej.: M / Rojo. Precio vacío = el precio del producto. Stock vacío = sin límite en esa variante.</p>
+              <div id="variantList"></div>
+              <button class="btn small" type="button" id="addVariantBtn" style="margin-top:10px">＋ Agregar variante</button>
+            </div>
+            <label class="f" for="pSizes">Tallas simples sin stock propio <span class="opt">(opcional, separadas por comas; solo si no usas variantes)</span></label>
             <input type="text" id="pSizes" placeholder="Ej.: S, M, L, XL" />
             <label class="f" for="pDesc">Descripción <span class="opt">(opcional)</span></label>
             <textarea id="pDesc" placeholder="Tela, colores, detalles, entrega…"></textarea>
@@ -691,7 +732,7 @@
 
           <div class="panel">
             <h3>Mis productos (<span id="myProductCount">0</span>)</h3>
-            <p class="hint" id="myProductsHint">La comisión del dueño es el 10% de cada pedido tuyo; la ves calculada en cada pedido.</p>
+            <p class="hint" id="myProductsHint">La comisión del dueño depende de la categoría de cada producto; la ves calculada en cada pedido.</p>
             <div id="myProductList"></div>
             <p class="sub" id="myProductEmpty" style="margin:0">Aún no has subido productos. Sube el primero con el formulario de arriba.</p>
           </div>
@@ -724,14 +765,14 @@
         </div>
 
         <div class="panel">
-          <h3>Tu comisión del 10% y pagos a vendedores</h3>
-          <p class="hint">El cliente te paga a ti: confirmas el comprobante, descuentas tu 10% y transfieres el resto al vendedor subiendo tu comprobante.</p>
+          <h3>Tu comisión por categoría y pagos a vendedores</h3>
+          <p class="hint">El cliente te paga a ti: confirmas el comprobante, descuentas tu comisión según la categoría de cada producto y transfieres el resto al vendedor subiendo tu comprobante.</p>
           <div id="commissionSummary"></div>
         </div>
 
         <div class="panel">
           <h3>Registro de aceptación de la comisión (<span id="agreementCount">0</span>)</h3>
-          <p class="hint">Historial de los vendedores que aceptaron que Adrián reciba el pago, descuente el 10% y les transfiera el resto, en orden de aceptación.</p>
+          <p class="hint">Historial de los vendedores que aceptaron que Adrián reciba el pago, descuente su comisión y les transfiera el resto, en orden de aceptación. Las aceptaciones viejas quedan como se firmaron.</p>
           <div id="agreementList"></div>
           <p class="sub" id="agreementEmpty" style="margin:0">Todavía ningún vendedor ha aceptado el acuerdo. Cuando uno se registre y marque la casilla, quedará anotado aquí con su nombre y la fecha.</p>
           <p class="sub" id="agreementNote" style="margin:10px 0 0" hidden></p>
@@ -759,6 +800,18 @@
           <label class="f" for="sExchangeRate">Cambio del momento: 1 USD = ? CUP</label>
           <input type="number" id="sExchangeRate" inputmode="decimal" min="0" step="0.01" placeholder="Ej.: 320" />
           <p class="sub tight" id="exchangeRatePreview" style="margin-top:8px"></p>
+          <h3 style="margin-top:20px">Comisiones por categoría (%)</h3>
+          <p class="hint">Se aplican a los pedidos nuevos, línea por línea según la categoría del producto. Los pedidos ya hechos conservan la comisión con que se crearon.</p>
+          <div class="rate-grid">
+            <div><label class="f" for="sRateElectronica">Electrónica %</label>
+            <input type="number" id="sRateElectronica" inputmode="decimal" min="0" max="50" step="0.5" /></div>
+            <div><label class="f" for="sRateModaHogar">Moda (Ropa/Calzado) y Hogar %</label>
+            <input type="number" id="sRateModaHogar" inputmode="decimal" min="0" max="50" step="0.5" /></div>
+            <div><label class="f" for="sRateBelleza">Belleza y accesorios %</label>
+            <input type="number" id="sRateBelleza" inputmode="decimal" min="0" max="50" step="0.5" /></div>
+            <div><label class="f" for="sRateResto">Resto de categorías %</label>
+            <input type="number" id="sRateResto" inputmode="decimal" min="0" max="50" step="0.5" /></div>
+          </div>
           <h3 style="margin-top:20px">Tarjeta donde te pagan los clientes</h3>
           <p class="hint">Esta tarjeta se le muestra al cliente al confirmar el pedido y en el detalle del pedido, para que te transfiera el total y suba su comprobante.</p>
           <label class="f" for="sPayCard">Número de tu tarjeta</label>
@@ -851,7 +904,9 @@
 (function(){
   "use strict";
   var KEY = "tienda-cuba-v2";
-  var COMMISSION_RATE = 0.10;
+  var COMMISSION_RATE = 0.10; /* solo para pedidos viejos sin desglose */
+  var DEFAULT_RATES = {electronica:8, modaHogar:10, belleza:15, resto:10};
+  var RATE_LABEL = {electronica:"Electrónica", modaHogar:"Moda y Hogar", belleza:"Belleza y accesorios", resto:"Otras categorías"};
   var SUPABASE_URL = "https://qqdegokmfoufxmrzhcki.supabase.co";
   var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFxZGVnb2ttZm91ZnhtcnpoY2tpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MTczNzIsImV4cCI6MjExMjA5MzM3Mn0.toHzuXr_kkoDnU2qIRBf0-s0LrgPLaY0q6yxRdoYpqs";
   var SYNC_TABLES = [
@@ -883,7 +938,8 @@
 
   function freshState(){
     return {
-      settings:{storeName:"Tienda Cuba",payCard:"",payHolder:"",payPhone:"",payNote:"",exchangeRateCupPerUsd:0,updatedAt:0},
+      settings:{storeName:"Tienda Cuba",payCard:"",payHolder:"",payPhone:"",payNote:"",exchangeRateCupPerUsd:0,
+        commissionRates:{electronica:8,modaHogar:10,belleza:15,resto:10},updatedAt:0},
       users:[], products:[], orders:[], cart:[],
       sessionUserId:null, nextProductCode:1, nextOrderCode:1
     };
@@ -968,7 +1024,7 @@
     return '<span class="pill danger">No aprobado</span>';
   }
   function productStatusPill(p){
-    if(p.status==="aprobado") return p.available===false ? '<span class="pill grey">Publicado · Agotado</span>' : '<span class="pill ok">Publicado</span>';
+    if(p.status==="aprobado") return isOutOfStock(p) ? '<span class="pill grey">Publicado · Agotado</span>' : '<span class="pill ok">Publicado</span>';
     if(p.status==="pendiente") return '<span class="pill warn">Pendiente de aprobación</span>';
     return '<span class="pill danger">No aprobado</span>';
   }
@@ -1016,7 +1072,7 @@
       '<button type="button" class="btn small" data-copy-card="'+esc(st.payCard)+'">Copiar tarjeta</button>'+
       '<ol class="pay-steps"><li>Transfiere el total exacto a esa tarjeta.</li>'+
       '<li>Sube la foto del comprobante en tu pedido, en «Pedidos».</li>'+
-      '<li>'+esc(ownerName)+' confirma que lo recibió, descuenta su 10% y le transfiere el resto al vendedor.</li></ol>'+
+      '<li>'+esc(ownerName)+' confirma que lo recibió, descuenta su comisión según la categoría y le transfiere el resto al vendedor.</li></ol>'+
       (st.payNote?'<p>'+esc(st.payNote)+'</p>':"")+
       '<p>Tu comprobante lo ven '+esc(ownerName)+' y el vendedor, y queda guardado en el pedido como evidencia.</p>';
   }
@@ -1037,11 +1093,174 @@
     return !!s && (s.role==="owner" || (s.role==="seller" && s.sellerStatus==="aprobado"));
   }
 
+  /* ---------- comisiones por categoría ----------
+     Electrónica 8% · Moda/Hogar 10% · Belleza y accesorios 15% · resto 10%
+     (el dueño ajusta los % en Ajustes; se guardan en tc_settings).
+     Cada pedido nuevo guarda el % y la comisión de cada línea: si el dueño
+     cambia los % después, los pedidos viejos no se recalculan. */
+  function commissionRates(){
+    var r=(state.settings && state.settings.commissionRates) || {};
+    function pct(key){ var v=Number(r[key]); return (isFinite(v) && v>=0 && v<=50) ? v : DEFAULT_RATES[key]; }
+    return {electronica:pct("electronica"), modaHogar:pct("modaHogar"), belleza:pct("belleza"), resto:pct("resto")};
+  }
+  function rateBucketForCategory(category){
+    var c=normTxt(category);
+    if(!c) return "resto";
+    if(productInCategory({category:category},"Electrónica")) return "electronica";
+    if(/belleza|accesorio|bisuteria|joyeria|maquillaje|perfume|crema|cabello|unas|labial|cosmetico|collar|pulsera|arete|anillo/.test(c)) return "belleza";
+    if(productInCategory({category:category},"Ropa") || productInCategory({category:category},"Calzado") ||
+       productInCategory({category:category},"Hogar")) return "modaHogar";
+    return "resto";
+  }
+  function rateForCategory(category){ return commissionRates()[rateBucketForCategory(category)]; }
+  function ratesSummaryText(rates){
+    var r=rates || commissionRates();
+    return "Electrónica "+r.electronica+"% · Moda y Hogar "+r.modaHogar+"% · Belleza y accesorios "+r.belleza+"% · resto "+r.resto+"%";
+  }
+  function commissionForItems(items,sellerIsOwner){
+    if(sellerIsOwner) return 0;
+    return round2(items.reduce(function(n,it){
+      var rate=(typeof it.commissionRate==="number") ? it.commissionRate : 10; /* línea vieja sin % guardado: 10% de antes */
+      return n+round2(it.price*it.qty*rate/100);
+    },0));
+  }
+  /* Desglose guardado en el pedido: [{label,rate,amount}] agrupado por %/categoría */
+  function commissionBreakdown(o){
+    var groups={}, order=[];
+    (o.items||[]).forEach(function(it){
+      var hasRate=typeof it.commissionRate==="number";
+      var rate=hasRate ? it.commissionRate : 10;
+      var label=hasRate ? (RATE_LABEL[rateBucketForCategory(it.category)]||"Comisión") : "Comisión";
+      var key=label+"|"+rate;
+      var amt=(typeof it.commission==="number") ? it.commission : round2(it.price*it.qty*rate/100);
+      if(!groups[key]){ groups[key]={label:label,rate:rate,amount:0}; order.push(groups[key]); }
+      groups[key].amount=round2(groups[key].amount+amt);
+    });
+    return order;
+  }
+  function commissionLabel(o){
+    var parts=commissionBreakdown(o).map(function(g){ return g.label+" "+g.rate+"%"; });
+    return parts.length ? parts.join(" + ") : "10%";
+  }
+
+  /* ---------- stock e inventario ----------
+     stock null = sin contador (productos viejos: disponible sin límite).
+     Con variantes, cada variante lleva su stock (null = sin límite).
+     Se descuenta al confirmarse el pago; si ese pedido se cancela o se
+     reembolsa, se devuelve. order.stockDeducted evita descontar dos veces. */
+  function productVariants(p){ return (p && Array.isArray(p.variants)) ? p.variants : []; }
+  function variantByName(p,name){
+    var found=null;
+    productVariants(p).forEach(function(v){ if(v.name===name) found=v; });
+    return found;
+  }
+  function stockFor(p,variantName){
+    if(!p) return 0;
+    var vars=productVariants(p);
+    if(vars.length){
+      var v=variantByName(p,variantName);
+      if(!v) return null;
+      return (typeof v.stock==="number") ? v.stock : null;
+    }
+    return (typeof p.stock==="number") ? p.stock : null;
+  }
+  function totalStock(p){
+    var vars=productVariants(p);
+    if(vars.length){
+      var total=0;
+      for(var i=0;i<vars.length;i++){
+        if(typeof vars[i].stock!=="number") return null;
+        total+=vars[i].stock;
+      }
+      return total;
+    }
+    return (typeof p.stock==="number") ? p.stock : null;
+  }
+  function isOutOfStock(p,variantName){
+    if(!p) return true;
+    if(p.available===false) return true;
+    if(variantName!==undefined && variantName!==null && variantName!==""){
+      var st=stockFor(p,variantName);
+      return st!==null && st<=0;
+    }
+    var total=totalStock(p);
+    return total!==null && total<=0;
+  }
+  function isLowStock(p){
+    var total=totalStock(p);
+    return total!==null && total>0 && total<=3;
+  }
+  function stockLabel(p){
+    if(p.available===false) return "Agotado";
+    var total=totalStock(p);
+    if(total===null) return "";
+    if(total<=0) return "Agotado";
+    return "Quedan "+total+(productVariants(p).length?" en total":"");
+  }
+  function stockLineHtml(p){
+    var label=stockLabel(p);
+    if(!label) return "";
+    var total=totalStock(p);
+    var cls=label==="Agotado" ? "out" : (total!==null && total<=3 ? "low" : "");
+    return '<span class="stock-line '+cls+'">'+esc(label)+(cls==="low"?" · ¡quedan pocos!":"")+'</span>';
+  }
+  function variantPrice(p,variantName){
+    var v=variantByName(p,variantName);
+    return (v && typeof v.price==="number" && v.price>0) ? v.price : p.price;
+  }
+  function displayPrice(p,selectedVariant){
+    if(selectedVariant) return variantPrice(p,selectedVariant);
+    var prices=productVariants(p).map(function(v){ return variantPrice(p,v.name); });
+    return prices.length ? Math.min.apply(null,prices.concat([p.price])) : p.price;
+  }
+  function cartQtyFor(productId,size){
+    return state.cart.reduce(function(n,it){
+      return n+((it.productId===productId && it.size===size) ? it.qty : 0);
+    },0);
+  }
+  function deductStockForOrder(o){
+    if(!o || o.stockDeducted) return;
+    o.items.forEach(function(it){
+      var prod=productById(it.productId); if(!prod) return;
+      var v=variantByName(prod,it.size);
+      if(v){ if(typeof v.stock==="number") v.stock=Math.max(0,v.stock-it.qty); }
+      else if(typeof prod.stock==="number") prod.stock=Math.max(0,prod.stock-it.qty);
+    });
+    o.stockDeducted=true;
+  }
+  function returnStockForOrder(o){
+    if(!o || !o.stockDeducted) return;
+    o.items.forEach(function(it){
+      var prod=productById(it.productId); if(!prod) return;
+      var v=variantByName(prod,it.size);
+      if(v){ if(typeof v.stock==="number") v.stock=v.stock+it.qty; }
+      else if(typeof prod.stock==="number") prod.stock=prod.stock+it.qty;
+      if(prod.available===false) prod.available=true;
+    });
+    o.stockDeducted=false;
+  }
+
   /* Validación estricta de datos guardados/importados: nada entra sin revisar.
      IDs seguros, valores de listas cerradas, números finitos, fotos solo data:image. */
   function cleanStr(v,max){ return typeof v==="string" ? v.slice(0,max||300) : ""; }
   function cleanNum(v){ var n=Number(v); return isFinite(n) ? n : 0; }
   function cleanCurrency(v){ return ["USD","CUP","EUR"].indexOf(v)>=0 ? v : "USD"; }
+  function cleanRates(v){
+    var out={electronica:DEFAULT_RATES.electronica,modaHogar:DEFAULT_RATES.modaHogar,
+             belleza:DEFAULT_RATES.belleza,resto:DEFAULT_RATES.resto};
+    if(v && typeof v==="object"){
+      Object.keys(out).forEach(function(k){
+        var n=Number(v[k]);
+        if(isFinite(n) && n>=0 && n<=50) out[k]=round2(n);
+      });
+    }
+    return out;
+  }
+  function cleanStock(v){
+    if(v===null || v===undefined || v==="") return null;
+    var n=Number(v);
+    return isFinite(n) ? Math.max(0,Math.min(100000,Math.round(n))) : null;
+  }
   function cleanPhoto(v){
     return (typeof v==="string" && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(v) && v.length<1500000) ? v : null;
   }
@@ -1056,6 +1275,7 @@
       f.settings.payNote=cleanStr(raw.settings.payNote,300);
       var rate=cleanNum(raw.settings.exchangeRateCupPerUsd);
       f.settings.exchangeRateCupPerUsd=(rate>0 && rate<=1000000) ? round2(rate) : 0;
+      f.settings.commissionRates=cleanRates(raw.settings.commissionRates);
       f.settings.updatedAt=cleanNum(raw.settings.updatedAt)||0;
     }
     var userIds={}, productIds={}, seen={};
@@ -1079,6 +1299,8 @@
         payoutCard:cleanStr(u.payoutCard,40), payoutHolder:cleanStr(u.payoutHolder,120), payoutPhone:cleanStr(u.payoutPhone,40),
         commissionAcceptedAt:(role==="seller" && cleanNum(u.commissionAcceptedAt)>0) ? cleanNum(u.commissionAcceptedAt) : null,
         commissionRateAccepted:(role==="seller" && cleanNum(u.commissionAcceptedAt)>0 && cleanNum(u.commissionRateAccepted)>0 && cleanNum(u.commissionRateAccepted)<=1) ? cleanNum(u.commissionRateAccepted) : null,
+        commissionRatesAccepted:(role==="seller" && cleanNum(u.commissionAcceptedAt)>0 && u.commissionRatesAccepted && typeof u.commissionRatesAccepted==="object") ? cleanRates(u.commissionRatesAccepted) : null,
+        commissionAcceptedText:(role==="seller" && cleanNum(u.commissionAcceptedAt)>0) ? cleanStr(u.commissionAcceptedText,400) : "",
         createdAt:cleanNum(u.createdAt)||Date.now(),
         updatedAt:cleanNum(u.updatedAt)||cleanNum(u.createdAt)||Date.now()
       });
@@ -1092,7 +1314,16 @@
         id:safeId(p.id,"p",productIds), sellerId:sellerId,
         code:cleanStr(p.code,30), name:name, price:round2(price), currency:cleanCurrency(p.currency),
         category:cleanStr(p.category,80),
-        sizes:(Array.isArray(p.sizes)?p.sizes:[]).map(function(s){ return cleanStr(s,40); }).filter(Boolean).slice(0,20),
+        sizes:(Array.isArray(p.sizes)?p.sizes:[]).map(function(s){ return cleanStr(s,60); }).filter(Boolean).slice(0,20),
+        stock:cleanStock(p.stock),
+        variants:(Array.isArray(p.variants)?p.variants:[]).map(function(v){
+          if(!v || typeof v!=="object" || !cleanStr(v.name,60)) return null;
+          var vp=cleanNum(v.price);
+          return {id:(typeof v.id==="string" && /^[A-Za-z0-9_-]{1,64}$/.test(v.id)) ? v.id : uid("v"),
+                  name:cleanStr(v.name,60),
+                  price:(vp>0 && vp<=100000000) ? round2(vp) : null,
+                  stock:cleanStock(v.stock)};
+        }).filter(Boolean).slice(0,20),
         description:cleanStr(p.description,2000), photo:cleanPhoto(p.photo),
         available:p.available!==false,
         status:["aprobado","pendiente","rechazado"].indexOf(p.status)>=0 ? p.status : "pendiente",
@@ -1106,19 +1337,34 @@
       var items=o.items.map(function(it){
         if(!it || typeof it!=="object") return null;
         var qty=Math.max(1,Math.min(99,Math.round(cleanNum(it.qty))||1));
-        return {productId:productIds[it.productId]||"", code:cleanStr(it.code,30),
-                name:cleanStr(it.name,200), size:cleanStr(it.size,40), qty:qty, price:round2(cleanNum(it.price))};
+        var line={productId:productIds[it.productId]||"", code:cleanStr(it.code,30),
+                name:cleanStr(it.name,200), size:cleanStr(it.size,60), qty:qty, price:round2(cleanNum(it.price)),
+                category:cleanStr(it.category,80)};
+        if(typeof it.commissionRate==="number" && isFinite(it.commissionRate) && it.commissionRate>=0 && it.commissionRate<=100){
+          line.commissionRate=round2(it.commissionRate);
+          line.commission=(typeof it.commission==="number" && isFinite(it.commission) && it.commission>=0)
+            ? round2(it.commission) : round2(line.price*line.qty*line.commissionRate/100);
+        }
+        return line;
       }).filter(function(it){ return it && it.name; });
       if(!items.length) return;
       var subtotal=round2(items.reduce(function(n,it){ return n+it.price*it.qty; },0));
       var sellerUser=null;
       f.users.forEach(function(x){ if(x.id===sellerId) sellerUser=x; });
-      var commission=(sellerUser && sellerUser.role==="owner") ? 0 : round2(subtotal*COMMISSION_RATE);
+      /* La comisión ya calculada del pedido se conserva tal cual (pedidos
+         viejos al 10% incluidos); solo se calcula si no viene guardada. */
+      var commission;
+      if(typeof o.commission==="number" && isFinite(o.commission) && o.commission>=0){
+        commission=Math.min(round2(o.commission),subtotal);
+      } else if(sellerUser && sellerUser.role==="owner") commission=0;
+      else commission=commissionForItems(items,false);
       var d=(o.delivery && typeof o.delivery==="object") ? o.delivery : {};
       f.orders.push({
         id:safeId(o.id,"o",{}), code:cleanStr(o.code,30)||"PED-?",
         customerId:customerId, sellerId:sellerId, currency:cleanCurrency(o.currency),
-        items:items, subtotal:subtotal, commission:commission, net:round2(subtotal-commission),
+        items:items, subtotal:subtotal, commission:commission,
+        net:(typeof o.net==="number" && isFinite(o.net) && o.net>=0) ? round2(o.net) : round2(subtotal-commission),
+        stockDeducted:o.stockDeducted===true,
         status:STATUS_FLOW.concat(["cancelado"]).indexOf(o.status)>=0 ? o.status : "pendiente",
         delivery:{name:cleanStr(d.name,120),phone:cleanStr(d.phone,40),address:cleanStr(d.address,400),
                   city:cleanStr(d.city,120),province:cleanStr(d.province,120),note:cleanStr(d.note,500)},
@@ -1152,7 +1398,7 @@
     });
     f.cart=(Array.isArray(raw.cart)?raw.cart:[]).map(function(it){
       if(!it || typeof it!=="object" || !productIds[it.productId]) return null;
-      return {productId:productIds[it.productId], size:cleanStr(it.size,40),
+      return {productId:productIds[it.productId], size:cleanStr(it.size,60),
               qty:Math.max(1,Math.min(99,Math.round(cleanNum(it.qty))||1))};
     }).filter(Boolean);
     f.sessionUserId=(typeof raw.sessionUserId==="string" && userIds[raw.sessionUserId]) ? userIds[raw.sessionUserId] : null;
@@ -1309,6 +1555,9 @@
         if(dirty && localTime>=rTime){ result.push(e); return; }
         if(rTime>localTime){
           var incoming=r.data; incoming.id=e.id; incoming.updatedAt=rTime;
+          ["stock","variants","stockDeducted","commissionAcceptedText","commissionRatesAccepted"].forEach(function(k){
+            if(!(k in incoming) && e[k]!==undefined) incoming[k]=e[k];
+          });
           result.push(incoming);
           delete syncMeta.dirty[t.table][e.id];
           changed=true;
@@ -1342,6 +1591,8 @@
       var sDirty=!!syncMeta.dirty.tc_settings.settings;
       if(sTime>localSettingsTime && !(sDirty && localSettingsTime>=sTime)){
         var incSettings=sRow.data; incSettings.updatedAt=sTime;
+        if(!incSettings.commissionRates && state.settings.commissionRates)
+          incSettings.commissionRates=state.settings.commissionRates;
         candidate.settings=incSettings;
         delete syncMeta.dirty.tc_settings.settings;
         changed=true;
@@ -1588,8 +1839,8 @@
     $("shopNameWrap").hidden = role!=="seller";
     $("sellerAgreement").hidden = role!=="seller";
     $("roleHint").textContent =
-      role==="seller" ? "Como vendedor subes tus productos. El cliente le paga a Adrián, él descuenta su 10% y te transfiere el resto a tu tarjeta." :
-      role==="owner" ? "Cuenta del dueño: apruebas vendedores y productos, pones tu tarjeta para que te paguen los clientes y controlas tu comisión del 10%." :
+      role==="seller" ? "Como vendedor subes tus productos. El cliente le paga a Adrián, él descuenta su comisión según la categoría ("+ratesSummaryText()+") y te transfiere el resto a tu tarjeta." :
+      role==="owner" ? "Cuenta del dueño: apruebas vendedores y productos, pones tu tarjeta para que te paguen los clientes y controlas tus comisiones por categoría." :
       "Como cliente puedes pedir productos y seguir tus pedidos dentro de la app.";
   }
   $("tabLogin").addEventListener("click",function(){ showAuth("login"); });
@@ -1636,7 +1887,11 @@
       phone:phone, passHash:hashPass(pass),
       sellerStatus: registerRole==="seller" ? "pendiente" : "aprobado",
       commissionAcceptedAt: registerRole==="seller" ? now : null,
-      commissionRateAccepted: registerRole==="seller" ? COMMISSION_RATE : null,
+      commissionRateAccepted: null,
+      commissionRatesAccepted: registerRole==="seller" ? commissionRates() : null,
+      commissionAcceptedText: registerRole==="seller"
+        ? "Aceptó que Adrián reciba el pago del cliente, descuente su comisión según la categoría ("+ratesSummaryText()+") y le transfiera el resto."
+        : "",
       createdAt:now
     };
     state.users.push(user);
@@ -1800,7 +2055,7 @@
         $("emptyBtn").setAttribute("data-mode","clear");
       } else {
         $("emptyTitle").textContent="Todavía no hay productos publicados";
-        $("emptyText").textContent="Toca «＋ Agregar producto» para subir el primero con foto, precio y tallas. Los productos de vendedores salen cuando Adrián los aprueba; los del dueño se publican directo.";
+        $("emptyText").textContent="Toca «＋ Agregar producto» para subir el primero con foto, precio, stock y variantes. Los productos de vendedores salen cuando Adrián los aprueba; los del dueño se publican directo.";
         $("emptyBtn").textContent="＋ Agregar producto";
         $("emptyBtn").setAttribute("data-mode","sell");
       }
@@ -1809,26 +2064,37 @@
     empty.hidden=true;
     grid.innerHTML=list.map(function(p){
       var seller=userById(p.sellerId);
-      var sizes=p.sizes||[], sel=selectedSize[p.id]||"";
+      var vars=productVariants(p);
+      var sizes=vars.length ? vars.map(function(v){ return v.name; }) : (p.sizes||[]);
+      var sel=selectedSize[p.id]||"";
+      if(sel && sizes.indexOf(sel)===-1) sel="";
       var photo=p.photo
         ? '<img src="'+esc(p.photo)+'" alt="'+esc(p.name)+'" loading="lazy" />'
         : '<span class="noimg" aria-hidden="true">'+esc(initials(p.name))+'</span>';
-      var tag=p.available===false ? '<span class="tag out">Agotado</span>' :
+      var tag=isOutOfStock(p) ? '<span class="tag out">Agotado</span>' :
         (p.category ? '<span class="tag">'+esc(p.category)+'</span>' : (p.code ? '<span class="tag">'+esc(p.code)+'</span>' : ""));
       var sizeBtns=sizes.length
-        ? '<div class="sizes" role="group" aria-label="Tallas de '+esc(p.name)+'">'+sizes.map(function(s){
-            return '<button type="button" data-size="'+esc(s)+'" aria-pressed="'+(sel===s)+'">'+esc(s)+'</button>';
+        ? '<div class="sizes" role="group" aria-label="Variantes de '+esc(p.name)+'">'+sizes.map(function(s){
+            var v=variantByName(p,s);
+            var vOut=isOutOfStock(p,s);
+            var vStock=v ? stockFor(p,s) : null;
+            var extra=(v && typeof v.price==="number" && v.price!==p.price) ? " · "+money(v.price,p.currency) : "";
+            var stockTxt=(vStock!==null) ? (vStock<=0?" · Agotado":" · quedan "+vStock) : "";
+            return '<button type="button" data-size="'+esc(s)+'" aria-pressed="'+(sel===s)+'"'+(vOut?" disabled":"")+
+              ' title="'+esc(s+extra+stockTxt)+'">'+esc(s)+(vStock!==null?" ("+vStock+")":"")+'</button>';
           }).join("")+'</div>' : "";
       var own = me() && me().id===p.sellerId;
-      var addLabel=p.available===false ? "Agotado" : own ? "Es tu producto" : (sizes.length && !sel ? "Elige una talla para agregar "+p.name : "Agregar "+p.name+" al carrito");
+      var outAll=isOutOfStock(p) || (sel && isOutOfStock(p,sel));
+      var addLabel=outAll ? "Agotado" : own ? "Es tu producto" : (sizes.length && !sel ? "Elige una variante para agregar "+p.name : "Agregar "+p.name+" al carrito");
       return '<article class="card" data-id="'+esc(p.id)+'">'+
         '<button type="button" class="photo" data-act="detail" aria-label="Ver '+esc(p.name)+'">'+photo+tag+'</button>'+
         '<div class="body">'+
           '<h3>'+esc(p.name)+'</h3>'+
           '<span class="seller">Vendido por <b>'+esc(shopName(seller))+'</b></span>'+
+          stockLineHtml(p)+
           sizeBtns+
-          '<div class="price-row"><span class="price">'+priceHtml(p.price,p.currency)+'</span>'+
-          '<button type="button" class="add" data-act="add" aria-label="'+esc(addLabel)+'" title="'+esc(addLabel)+'" '+((p.available===false||own)?"disabled":"")+'>'+
+          '<div class="price-row"><span class="price">'+priceHtml(displayPrice(p,sel),p.currency)+'</span>'+
+          '<button type="button" class="add" data-act="add" aria-label="'+esc(addLabel)+'" title="'+esc(addLabel)+'" '+((outAll||own)?"disabled":"")+'>'+
           '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>'+
           (own?'<span class="own-note">Es tu producto</span>':"")+
         '</div></article>';
@@ -1842,7 +2108,8 @@
       });
       card.querySelector('[data-act="add"]').addEventListener("click",function(){
         var p=productById(id); if(!p) return;
-        if((p.sizes||[]).length && !selectedSize[id]){ toast("Elige una talla primero"); return; }
+        var needSize=productVariants(p).length || (p.sizes||[]).length;
+        if(needSize && !selectedSize[id]){ toast("Elige una variante primero"); return; }
         addToCart(id, selectedSize[id]||"", 1);
       });
     });
@@ -1851,7 +2118,10 @@
   function openDetail(id){
     var p=productById(id); if(!p || !isSellable(p)) return;
     var seller=userById(p.sellerId);
-    var sizes=p.sizes||[], sel=selectedSize[id]||"";
+    var vars=productVariants(p);
+    var sizes=vars.length ? vars.map(function(v){ return v.name; }) : (p.sizes||[]);
+    var sel=selectedSize[id]||"";
+    if(sel && sizes.indexOf(sel)===-1) sel="";
     var own=me() && me().id===p.sellerId;
     var hero=p.photo
       ? '<img class="hero-img" src="'+esc(p.photo)+'" alt="'+esc(p.name)+'" />'
@@ -1859,32 +2129,60 @@
     $("detailSheet").innerHTML=
       '<button type="button" class="close" id="detailClose" aria-label="Cerrar">✕</button>'+hero+
       '<h3 id="detailName">'+esc(p.name)+'</h3>'+
-      '<div class="price">'+priceHtml(p.price,p.currency)+'</div>'+
+      '<div class="price" id="detailPrice">'+priceHtml(displayPrice(p,sel),p.currency)+'</div>'+
       '<p class="desc">'+esc(p.code||"")+(p.category?" · "+esc(p.category):"")+'</p>'+
-      '<p class="desc">Vendido por <b>'+esc(shopName(seller))+'</b>'+(p.available===false?" · Agotado":"")+'</p>'+
+      '<p class="desc">Vendido por <b>'+esc(shopName(seller))+'</b></p>'+
+      '<div id="detailStock">'+stockLineHtml(p)+'</div>'+
       (p.description?'<p class="desc">'+esc(p.description)+'</p>':"")+
-      (sizes.length?'<label class="f">Talla o variante</label><div class="sizes" id="detailSizes">'+
-        sizes.map(function(s){ return '<button type="button" data-size="'+esc(s)+'" aria-pressed="'+(sel===s)+'">'+esc(s)+'</button>'; }).join("")+
+      (sizes.length?'<label class="f">Variante</label><div class="sizes" id="detailSizes">'+
+        sizes.map(function(s){
+          var v=variantByName(p,s), vStock=v?stockFor(p,s):null, vOut=isOutOfStock(p,s);
+          var extra=(v && typeof v.price==="number" && v.price!==p.price) ? " · "+money(v.price,p.currency) : "";
+          var stockTxt=(vStock!==null) ? (vStock<=0?" · Agotado":" · quedan "+vStock) : "";
+          return '<button type="button" data-size="'+esc(s)+'" aria-pressed="'+(sel===s)+'"'+(vOut?" disabled":"")+'>'+esc(s+extra+stockTxt)+'</button>';
+        }).join("")+
         '</div>':"")+
       '<label class="f">Cantidad</label>'+
       '<div class="qty"><button type="button" id="dMinus" aria-label="Quitar uno">−</button><span id="dQty">1</span><button type="button" id="dPlus" aria-label="Agregar uno">+</button></div>'+
-      '<button type="button" class="btn accent block" id="detailAdd" style="margin-top:16px" '+((p.available===false||own)?"disabled":"")+'>'+
-        (p.available===false?"Agotado":own?"Es tu producto":"Agregar al carrito")+'</button>';
+      '<button type="button" class="btn accent block" id="detailAdd" style="margin-top:16px" '+((isOutOfStock(p)||own)?"disabled":"")+'>'+
+        (isOutOfStock(p)?"Agotado":own?"Es tu producto":"Agregar al carrito")+'</button>';
     var qty=1;
+    function detailLimit(){
+      var st=stockFor(p,sel);
+      return st===null ? 99 : Math.max(0,st-cartQtyFor(id,sel));
+    }
+    function refreshDetail(){
+      qty=Math.max(1,Math.min(qty,Math.max(1,detailLimit())));
+      $("dQty").textContent=qty;
+      $("detailPrice").innerHTML=priceHtml(displayPrice(p,sel),p.currency);
+      var st=sel ? stockFor(p,sel) : totalStock(p);
+      $("detailStock").innerHTML=sel
+        ? (st===null ? "" : '<span class="stock-line '+(st<=0?"out":st<=3?"low":"")+'">'+(st<=0?"Agotado en esta variante":"Quedan "+st+" de "+esc(sel))+'</span>')
+        : stockLineHtml(p);
+      var addBtn=$("detailAdd");
+      var out=isOutOfStock(p) || (sel && isOutOfStock(p,sel)) || detailLimit()<=0;
+      addBtn.disabled=out||own;
+      addBtn.textContent=out?"Agotado":own?"Es tu producto":"Agregar al carrito";
+    }
     $("detailClose").addEventListener("click",closeDetail);
     var sizeBox=$("detailSizes");
     if(sizeBox) sizeBox.querySelectorAll("button").forEach(function(b){
       b.addEventListener("click",function(){
         sel=b.getAttribute("data-size"); selectedSize[id]=sel;
         sizeBox.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed",x===b?"true":"false"); });
+        refreshDetail();
       });
     });
     $("dMinus").addEventListener("click",function(){ qty=Math.max(1,qty-1); $("dQty").textContent=qty; });
-    $("dPlus").addEventListener("click",function(){ qty=Math.min(99,qty+1); $("dQty").textContent=qty; });
+    $("dPlus").addEventListener("click",function(){
+      if(qty>=detailLimit()){ var lim=stockFor(p,sel); toast(lim===null?"Cantidad máxima alcanzada":"Solo quedan "+lim+" disponibles"); return; }
+      qty=Math.min(99,qty+1); $("dQty").textContent=qty;
+    });
     $("detailAdd").addEventListener("click",function(){
-      if(sizes.length && !sel){ toast("Elige una talla primero"); return; }
+      if(sizes.length && !sel){ toast("Elige una variante primero"); return; }
       addToCart(id,sel,qty); closeDetail();
     });
+    refreshDetail();
     $("detailOverlay").classList.add("open");
   }
   function closeDetail(){ $("detailOverlay").classList.remove("open"); renderCatalog(); }
@@ -1894,8 +2192,15 @@
   function cartCount(){ return state.cart.reduce(function(n,it){ return n+it.qty; },0); }
   function addToCart(productId,size,qty){
     var p=productById(productId);
-    if(!isSellable(p) || p.available===false) return;
+    if(!isSellable(p) || isOutOfStock(p,size)) { toast("Ese producto está agotado"); return; }
     if(me() && me().id===p.sellerId){ toast("No puedes comprar tu propio producto"); return; }
+    var limit=stockFor(p,size);
+    var already=cartQtyFor(productId,size);
+    if(limit!==null && already>=limit){ toast("Solo quedan "+limit+" de "+p.name+(size?" ("+size+")":"")+" y ya los tienes en el carrito"); return; }
+    if(limit!==null && already+qty>limit){
+      qty=limit-already;
+      toast("Solo quedan "+limit+": te agrego "+qty);
+    }
     var found=null;
     state.cart.forEach(function(it){ if(it.productId===productId && it.size===size) found=it; });
     if(found) found.qty=Math.min(99,found.qty+qty);
@@ -1910,7 +2215,7 @@
       var key=p.sellerId+"|"+p.currency;
       if(!groups[key]){ groups[key]={sellerId:p.sellerId,currency:p.currency,items:[],subtotal:0}; order.push(groups[key]); }
       groups[key].items.push({cartIndex:idx,item:it,product:p});
-      groups[key].subtotal=round2(groups[key].subtotal+p.price*it.qty);
+      groups[key].subtotal=round2(groups[key].subtotal+variantPrice(p,it.size)*it.qty);
     });
     return order;
   }
@@ -1922,7 +2227,13 @@
   function renderCart(){
     state.cart=state.cart.filter(function(it){
       var p=productById(it.productId);
-      return isSellable(p) && !(me() && me().id===p.sellerId);
+      if(!isSellable(p) || (me() && me().id===p.sellerId)) return false;
+      var limit=stockFor(p,it.size);
+      if(limit!==null){
+        if(limit<=0) return false;
+        if(it.qty>limit) it.qty=limit;
+      }
+      return true;
     });
     var has=state.cart.length>0;
     $("cartEmpty").hidden=has;
@@ -1934,12 +2245,14 @@
       var rows=g.items.map(function(row){
         var p=row.product, it=row.item;
         var thumb=p.photo?'<img class="thumb" src="'+esc(p.photo)+'" alt="" />':'<span class="noimg" aria-hidden="true">'+esc(initials(p.name))+'</span>';
+        var unitPrice=variantPrice(p,it.size), limit=stockFor(p,it.size);
         return '<div class="line-item">'+thumb+
           '<div class="info"><b>'+esc(p.name)+'</b>'+
-          '<span class="meta">'+esc(p.code||"")+(it.size?" · "+esc(it.size):"")+' · '+moneyConvText(p.price,p.currency)+' c/u</span><br>'+
+          '<span class="meta">'+esc(p.code||"")+(it.size?" · "+esc(it.size):"")+' · '+moneyConvText(unitPrice,p.currency)+' c/u'+
+          (limit!==null?" · quedan "+limit:"")+'</span><br>'+
           '<span class="qty"><button type="button" data-dec="'+row.cartIndex+'" aria-label="Quitar uno">−</button><span>'+it.qty+'</span><button type="button" data-inc="'+row.cartIndex+'" aria-label="Agregar uno">+</button></span>'+
           ' <button type="button" class="remove" data-del="'+row.cartIndex+'">Quitar</button></div>'+
-          '<span class="amt">'+priceHtml(p.price*it.qty,p.currency)+'</span></div>';
+          '<span class="amt">'+priceHtml(unitPrice*it.qty,p.currency)+'</span></div>';
       }).join("");
       return '<div class="group-title">Pedido a '+esc(shopName(seller))+'<span>'+moneyConvText(g.subtotal,g.currency)+'</span></div>'+rows;
     }).join("");
@@ -1949,7 +2262,12 @@
     }).join("")+(keys.length>1?'<p class="sub" style="margin:6px 0 0">Cada moneda se paga por separado; no se suman entre sí.</p>':"")+
       (groups.length>1?'<p class="sub" style="margin:6px 0 0">Se crearán '+groups.length+' pedidos, uno por vendedor y moneda.</p>':"");
     $("cartGroups").querySelectorAll("[data-inc]").forEach(function(b){
-      b.addEventListener("click",function(){ var it=state.cart[+b.getAttribute("data-inc")]; it.qty=Math.min(99,it.qty+1); save(); render(); });
+      b.addEventListener("click",function(){
+        var it=state.cart[+b.getAttribute("data-inc")], prod=productById(it.productId);
+        var limit=prod?stockFor(prod,it.size):null;
+        if(limit!==null && it.qty>=limit){ toast("Solo quedan "+limit+" disponibles"); return; }
+        it.qty=Math.min(99,it.qty+1); save(); render();
+      });
     });
     $("cartGroups").querySelectorAll("[data-dec]").forEach(function(b){
       b.addEventListener("click",function(){
@@ -1996,6 +2314,16 @@
     check("custPhone","errPhone",digits($("custPhone").value).length>=7);
     check("custAddress","errAddress",$("custAddress").value.trim().length>=5);
     if(!ok){ toast("Revisa los datos de entrega"); return; }
+    var stockProblem=null;
+    state.cart.forEach(function(it){
+      var prod=productById(it.productId);
+      if(!prod || isOutOfStock(prod,it.size)) stockProblem=(prod?prod.name:"Un producto")+" ya está agotado";
+      else {
+        var limit=stockFor(prod,it.size);
+        if(limit!==null && it.qty>limit) stockProblem="Solo quedan "+limit+" de "+prod.name+(it.size?" ("+it.size+")":"");
+      }
+    });
+    if(stockProblem){ toast(stockProblem+". Revisa tu carrito."); render(); return; }
     var groups=cartGroups();
     if(!groups.length){ toast("Esos productos ya no están disponibles"); state.cart=[]; save(); render(); return; }
     var delivery={
@@ -2006,14 +2334,20 @@
     var created=[];
     groups.forEach(function(g){
       var gSeller=userById(g.sellerId);
-      var commission=(gSeller && gSeller.role==="owner") ? 0 : round2(g.subtotal*COMMISSION_RATE);
+      var ownerSale=!!(gSeller && gSeller.role==="owner");
+      var orderItems=g.items.map(function(row){
+        var unit=variantPrice(row.product,row.item.size);
+        var rate=ownerSale ? 0 : rateForCategory(row.product.category);
+        return {productId:row.product.id,code:row.product.code,name:row.product.name,
+                size:row.item.size,qty:row.item.qty,price:unit,
+                category:row.product.category||"",commissionRate:rate,
+                commission:round2(unit*row.item.qty*rate/100)};
+      });
+      var commission=commissionForItems(orderItems,ownerSale);
       var order={
         id:uid("o"), code:nextCode("PED-",state.orders),
         customerId:user.id, sellerId:g.sellerId, currency:g.currency,
-        items:g.items.map(function(row){
-          return {productId:row.product.id,code:row.product.code,name:row.product.name,
-                  size:row.item.size,qty:row.item.qty,price:row.product.price};
-        }),
+        items:orderItems, stockDeducted:false,
         subtotal:g.subtotal, commission:commission, net:round2(g.subtotal-commission),
         status:"pendiente", delivery:delivery, createdAt:Date.now(),
         history:[{status:"pendiente",at:Date.now(),by:user.name}],
@@ -2055,7 +2389,7 @@
       pst==="confirmado" ? "descontada, falta transferir al vendedor" :
       pst==="en_revision" ? "comprobante por confirmar" :
       pst==="reembolsado" ? "reembolsado" : "al confirmar el pago";
-    return '<span class="comm">Comisión 10%: <b>'+money(o.commission,o.currency)+'</b> · '+stateTxt+
+    return '<span class="comm">Comisión ('+esc(commissionLabel(o))+'): <b>'+money(o.commission,o.currency)+'</b> · '+stateTxt+
       ' · Al vendedor: '+money(o.net,o.currency)+'</span>';
   }
   function renderOrders(){
@@ -2064,7 +2398,7 @@
       user.role==="owner" ? "Todos los pedidos" :
       user.role==="seller" ? "Pedidos de mi tienda" : "Mis pedidos";
     $("ordersSub").textContent = !user ? "Entra a tu cuenta para ver tus pedidos." :
-      user.role==="owner" ? "Confirma los comprobantes de los clientes, descuenta tu 10% y transfiere el resto a cada vendedor." :
+      user.role==="owner" ? "Confirma los comprobantes de los clientes, descuenta tu comisión según la categoría y transfiere el resto a cada vendedor." :
       user.role==="seller" ? "El cliente le paga a Adrián; ves su comprobante y, cuando Adrián te transfiera tu parte, también el suyo." :
       "Págale a Adrián, sube tu comprobante y sigue tu pedido hasta la entrega.";
     var chips=$("orderChips");
@@ -2171,20 +2505,24 @@
     } else if(pst==="confirmado"){
       html+='<p class="desc">'+(ownerSeller
         ? "Adrián confirmó el pago. Es su producto, sin comisión ni transferencia a vendedor."
-        : isOwner ? "Pago confirmado y tu 10% descontado. Transfiere "+money(o.net,o.currency)+" al vendedor y sube tu comprobante."
-        : isSeller ? "Adrián confirmó el pago y descontó su 10%. Te transferirá "+money(o.net,o.currency)+" y verás aquí su comprobante."
+        : isOwner ? "Pago confirmado y tu comisión ("+commissionLabel(o)+") descontada. Transfiere "+money(o.net,o.currency)+" al vendedor y sube tu comprobante."
+        : isSeller ? "Adrián confirmó el pago y descontó su comisión ("+commissionLabel(o)+"). Te transferirá "+money(o.net,o.currency)+" y verás aquí su comprobante."
         : "Adrián confirmó que recibió tu pago ✔️")+'</p>';
     } else if(pst==="liquidado"){
       html+='<p class="desc">'+(ownerSeller ? "Pago confirmado por Adrián ✔️"
         : isCustomer ? "Pago confirmado por Adrián ✔️"
-        : "Adrián ya transfirió al vendedor su parte, con el 10% descontado ✔️")+'</p>';
+        : "Adrián ya transfirió al vendedor su parte, con su comisión descontada ✔️")+'</p>';
     } else if(pst==="reembolsado"){
       html+='<p class="desc">Adrián subió el comprobante del reembolso al cliente.</p>';
     }
     if(canSeeCommission(o) && !ownerSeller){
+      var breakdown=commissionBreakdown(o).map(function(g){
+        return '<div class="trow muted"><span>Comisión '+esc(g.label)+' ('+g.rate+'%)</span><span>'+money(g.amount,o.currency)+'</span></div>';
+      }).join("");
       html+='<div class="totals">'+
         '<div class="trow"><span>Cliente paga a Adrián</span><span>'+money(o.subtotal,o.currency)+'</span></div>'+
-        '<div class="trow"><span>Comisión de Adrián (10%)</span><b>'+money(o.commission,o.currency)+'</b></div>'+
+        breakdown+
+        '<div class="trow"><span>Comisión total de Adrián</span><b>'+money(o.commission,o.currency)+'</b></div>'+
         '<div class="trow"><span>Adrián transfiere al vendedor</span><span>'+money(o.net,o.currency)+'</span></div></div>';
     }
     if((isOwner||isSeller) && !ownerSeller && seller){
@@ -2206,7 +2544,7 @@
       ((isOwner||isSeller) && !ownerSeller
         ? proofCardHtml("2. Comprobante de Adrián al vendedor",sellerProof,
             pst==="confirmado" ? "Falta que Adrián transfiera y suba su comprobante." : "Se sube cuando Adrián confirme el pago del cliente y transfiera la parte del vendedor.",
-            money(o.net,o.currency)+" (total menos el 10%)")
+            money(o.net,o.currency)+" (total menos su comisión)")
         : "")+
       (refundProof || (cancelled && (pst==="en_revision"||pst==="confirmado"||pst==="liquidado"))
         ? proofCardHtml("Comprobante de reembolso al cliente",refundProof,
@@ -2221,7 +2559,7 @@
       html+='<div class="btnrow" style="margin-top:12px">'+
         '<button type="button" class="btn ok" id="confirmPaymentBtn">✔️ Confirmar que recibí '+money(o.subtotal,o.currency)+'</button>'+
         '<button type="button" class="btn danger" id="rejectPaymentBtn">No me llegó / foto no válida</button></div>'+
-        '<p class="sub" style="margin:8px 0 0">Al confirmar, tu 10% ('+money(o.commission,o.currency)+') queda descontado'+
+        '<p class="sub" style="margin:8px 0 0">Al confirmar, tu comisión ('+esc(commissionLabel(o))+', '+money(o.commission,o.currency)+') queda descontada y se descuenta el stock vendido'+
         (ownerSeller?".":' y pasas a transferir '+money(o.net,o.currency)+' al vendedor.')+'</p>';
     }
     if(isOwner && pst==="confirmado" && !ownerSeller && !cancelled){
@@ -2282,12 +2620,18 @@
     });
     var confirmBtn=$("confirmPaymentBtn");
     if(confirmBtn) confirmBtn.addEventListener("click",function(){
+      var shortStock=o.items.some(function(it){
+        var prod=productById(it.productId), limit=prod?stockFor(prod,it.size):null;
+        return limit!==null && it.qty>limit;
+      });
       askConfirm("Confirmar pago recibido",
-        "Confirmas que recibiste "+money(o.subtotal,o.currency)+" del cliente en tu tarjeta. Tu 10% ("+
-        money(o.commission,o.currency)+") queda descontado"+
-        (o.commission>0 ? " y deberás transferir "+money(o.net,o.currency)+" al vendedor subiendo tu comprobante." : "."),
+        "Confirmas que recibiste "+money(o.subtotal,o.currency)+" del cliente en tu tarjeta. Tu comisión ("+
+        commissionLabel(o)+", "+money(o.commission,o.currency)+") queda descontada y se descuenta el stock vendido"+
+        (shortStock ? ". Ojo: el stock ya no alcanza para todo este pedido; quedará en 0" : "")+
+        (o.commission>0 ? ". Deberás transferir "+money(o.net,o.currency)+" al vendedor subiendo tu comprobante." : "."),
         function(){
           var seller=userById(o.sellerId);
+          deductStockForOrder(o);
           o.paymentConfirmedAt=Date.now();
           o.commissionPaid=true; o.commissionPaidAt=Date.now();
           o.paymentStatus=(seller && seller.role==="owner") ? "liquidado" : "confirmado";
@@ -2314,7 +2658,7 @@
       var file=this.files&&this.files[0]; this.value="";
       readProofFile(file,function(photo){
         addPaymentEntry(o,"dueno_vendedor",o.net,photo,
-          "Adrián transfirió al vendedor el total menos su 10% de comisión.",user);
+          "Adrián transfirió al vendedor el total menos su comisión ("+commissionLabel(o)+").",user);
         o.paymentStatus="liquidado";
         if(save()) toast("Vendedor pagado ✔️ Comprobante guardado");
         render(); openOrder(o.id);
@@ -2326,6 +2670,7 @@
       readProofFile(file,function(photo){
         addPaymentEntry(o,"reembolso",o.subtotal,photo,
           "Reembolso al cliente por pedido cancelado.",user);
+        returnStockForOrder(o);
         o.paymentStatus="reembolsado";
         if(save()) toast("Reembolso registrado ✔️");
         render(); openOrder(o.id);
@@ -2410,6 +2755,7 @@
         paymentConfirmed(o) || paymentStatus(o)==="en_revision"
           ? "Ojo: este pedido ya tiene pago o comprobante. Al cancelarlo, Adrián deberá reembolsar al cliente y subir el comprobante del reembolso en este pedido."
           : "El pedido quedará cancelado y no generará comisión.",function(){
+        returnStockForOrder(o);
         o.status="cancelado";
         o.history.push({status:"cancelado",at:Date.now(),by:user.name});
         save(); render(); openOrder(o.id);
@@ -2464,13 +2810,70 @@
       if(me() && me().role==="owner"){
         $("commissionPreview").textContent="Es tu producto, Adrián: sin comisión, recibes los "+moneyConvText(price,cur)+" completos.";
       } else {
-        var comm=round2(price*COMMISSION_RATE);
-        $("commissionPreview").textContent="Si se vende en "+moneyConvText(price,cur)+": comisión 10% = "+money(comm,cur)+" · te quedan "+money(round2(price-comm),cur)+".";
+        var category=$("pCategory").value.trim();
+        var rate=rateForCategory(category);
+        var comm=round2(price*rate/100);
+        $("commissionPreview").textContent="Si se vende en "+moneyConvText(price,cur)+": comisión "+
+          (RATE_LABEL[rateBucketForCategory(category)])+" "+rate+"% = "+money(comm,cur)+
+          " · te quedan "+money(round2(price-comm),cur)+".";
       }
     } else $("commissionPreview").textContent="";
   }
   $("pPrice").addEventListener("input",updateCommissionPreview);
   $("pCurrency").addEventListener("change",updateCommissionPreview);
+  $("pCategory").addEventListener("input",updateCommissionPreview);
+
+  /* Editor de variantes: filas nombre / precio opcional / stock opcional */
+  function variantRowHtml(v){
+    v=v||{name:"",price:null,stock:null};
+    return '<div class="variant-row">'+
+      '<label class="v-name">Nombre de la variante<input type="text" class="v-name-inp" placeholder="Ej.: M, Rojo, 42…" value="'+esc(v.name)+'" /></label>'+
+      '<label>Precio <span class="opt">(vacío = el del producto)</span><input type="number" class="v-price-inp" inputmode="decimal" min="0" step="0.01" placeholder="Igual" value="'+(typeof v.price==="number"?v.price:"")+'" /></label>'+
+      '<label>Stock <span class="opt">(vacío = sin límite)</span><input type="number" class="v-stock-inp" inputmode="numeric" min="0" step="1" placeholder="Sin límite" value="'+(typeof v.stock==="number"?v.stock:"")+'" /></label>'+
+      '<button type="button" class="btn small danger v-remove">Quitar</button></div>';
+  }
+  function renderVariantEditor(variants){
+    $("variantList").innerHTML=(variants||[]).map(variantRowHtml).join("");
+    bindVariantEditor();
+  }
+  function bindVariantEditor(){
+    $("variantList").querySelectorAll(".v-remove").forEach(function(b){
+      b.addEventListener("click",function(){ b.closest(".variant-row").remove(); });
+    });
+  }
+  $("addVariantBtn").addEventListener("click",function(){
+    if($("variantList").querySelectorAll(".variant-row").length>=20){ toast("Máximo 20 variantes"); return; }
+    $("variantList").insertAdjacentHTML("beforeend",variantRowHtml(null));
+    bindVariantEditor();
+    var inputs=$("variantList").querySelectorAll(".v-name-inp");
+    if(inputs.length) inputs[inputs.length-1].focus();
+  });
+  function readVariantEditor(){
+    var rows=$("variantList").querySelectorAll(".variant-row"), out=[], seen={}, error="";
+    rows.forEach(function(row){
+      var name=row.querySelector(".v-name-inp").value.trim();
+      var priceRaw=row.querySelector(".v-price-inp").value.trim();
+      var stockRaw=row.querySelector(".v-stock-inp").value.trim();
+      if(!name && !priceRaw && !stockRaw) return;
+      if(name.length<1){ error="Ponle nombre a cada variante o quita la fila vacía."; return; }
+      var key=name.toLowerCase();
+      if(seen[key]){ error="La variante «"+name+"» está repetida."; return; }
+      seen[key]=1;
+      var price=null, stock=null;
+      if(priceRaw!==""){
+        price=parseFloat(priceRaw.replace(",","."));
+        if(!(isFinite(price)&&price>0)){ error="El precio de la variante «"+name+"» tiene que ser mayor que cero, o déjalo vacío."; return; }
+        price=round2(price);
+      }
+      if(stockRaw!==""){
+        stock=Number(stockRaw);
+        if(!(isFinite(stock)&&stock>=0)){ error="El stock de la variante «"+name+"» no puede ser negativo."; return; }
+        stock=Math.round(stock);
+      }
+      out.push({id:uid("v"),name:name,price:price,stock:stock});
+    });
+    return {variants:out,error:error};
+  }
 
   function updateProductFormLabels(){
     if(editingId) return;
@@ -2483,7 +2886,8 @@
   }
   function resetProductForm(){
     editingId=null; pendingPhoto=null; photoTouched=false;
-    ["pName","pPrice","pCategory","pSizes","pDesc"].forEach(function(id){ $(id).value=""; });
+    ["pName","pPrice","pCategory","pSizes","pDesc","pStock"].forEach(function(id){ $(id).value=""; });
+    renderVariantEditor([]);
     $("pCurrency").value="USD"; $("pAvailable").value="1";
     ["errPName","errPPrice"].forEach(function(id){ $(id).classList.remove("show"); });
     updateProductFormLabels();
@@ -2504,10 +2908,30 @@
     var priceOk=isFinite(price)&&price>0;
     $("errPPrice").classList.toggle("show",!priceOk); if(!priceOk) ok=false;
     if(!ok){ toast("Revisa el formulario"); return; }
+    var variantData=readVariantEditor();
+    if(variantData.error){ toast(variantData.error); return; }
+    var stockRaw=$("pStock").value.trim(), stock=null;
+    if(stockRaw!==""){
+      stock=Number(stockRaw);
+      if(!(isFinite(stock)&&stock>=0)){ toast("El stock no puede ser negativo. Déjalo vacío si no llevas contador."); $("pStock").focus(); return; }
+      stock=Math.round(stock);
+    }
+    var variants=variantData.variants;
+    /* Al editar, conservar el id de las variantes que ya existían */
+    if(editingId){
+      var prev=productById(editingId);
+      if(prev) variants.forEach(function(v){
+        var old=variantByName(prev,v.name);
+        if(old && old.id) v.id=old.id;
+      });
+    }
     var data={
       name:name, price:round2(price), currency:$("pCurrency").value,
       category:$("pCategory").value.trim(),
-      sizes:$("pSizes").value.split(/[,\/]/).map(function(s){return s.trim();}).filter(Boolean),
+      sizes:variants.length ? variants.map(function(v){ return v.name; })
+        : $("pSizes").value.split(/[,\/]/).map(function(s){return s.trim();}).filter(Boolean),
+      variants:variants,
+      stock:variants.length ? null : stock,
       description:$("pDesc").value.trim(),
       available:$("pAvailable").value==="1",
       status:user.role==="owner" ? "aprobado" : "pendiente", updatedAt:Date.now()
@@ -2534,7 +2958,10 @@
     if(!p || !user || p.sellerId!==user.id) return;
     editingId=id;
     $("pName").value=p.name; $("pPrice").value=p.price; $("pCurrency").value=p.currency||"USD";
-    $("pCategory").value=p.category||""; $("pSizes").value=(p.sizes||[]).join(", ");
+    $("pCategory").value=p.category||"";
+    $("pSizes").value=productVariants(p).length ? "" : (p.sizes||[]).join(", ");
+    $("pStock").value=(typeof p.stock==="number") ? p.stock : "";
+    renderVariantEditor(productVariants(p));
     $("pDesc").value=p.description||""; $("pAvailable").value=p.available===false?"0":"1";
     pendingPhoto=p.photo||null; photoTouched=false; renderPhotoPrev(); updateCommissionPreview();
     $("productFormTitle").textContent="Editar producto ("+(p.code||"")+")";
@@ -2543,19 +2970,41 @@
     window.scrollTo(0,0); $("pName").focus();
   }
 
-  function productRow(p, actsHtml, showSeller){
+  function productRow(p, actsHtml, showSeller, showStockTools){
     var seller=userById(p.sellerId);
     var thumb=p.photo?'<img class="thumb" src="'+esc(p.photo)+'" alt="" />':'<span class="noimg" aria-hidden="true">'+esc(initials(p.name))+'</span>';
-    var comm=round2(p.price*COMMISSION_RATE);
+    var rate=rateForCategory(p.category);
+    var comm=round2(p.price*rate/100);
+    var vars=productVariants(p);
+    var variantMeta=vars.length
+      ? '<span class="meta">Variantes: '+vars.map(function(v){
+          return esc(v.name)+(typeof v.price==="number"?" "+money(v.price,p.currency):"")+
+            (typeof v.stock==="number"?" · quedan "+v.stock:" · sin límite");
+        }).join(" · ")+'</span>'
+      : ((p.sizes||[]).length?'<span class="meta">Tallas: '+esc(p.sizes.join(", "))+'</span>':"");
+    var stockMeta=vars.length ? stockLineHtml(p)
+      : (typeof p.stock==="number" ? stockLineHtml(p)
+        : '<span class="stock-line" style="color:var(--muted)">Sin contador de stock (sin límite)</span>');
+    var stockTools="";
+    if(showStockTools){
+      stockTools='<div class="stock-tools">'+
+        (vars.length
+          ? '<select data-stock-variant aria-label="Variante a la que sumar stock">'+vars.map(function(v){
+              return '<option value="'+esc(v.name)+'">'+esc(v.name)+(typeof v.stock==="number"?" · quedan "+v.stock:" · sin límite")+'</option>';
+            }).join("")+'</select>' : "")+
+        '<input type="number" data-stock-amount inputmode="numeric" min="1" step="1" placeholder="+ cantidad" aria-label="Cantidad a sumar al stock" />'+
+        '<button type="button" class="btn small primary" data-add-stock="'+esc(p.id)+'">＋ Sumar stock</button></div>';
+    }
     return '<div class="row-item" data-id="'+esc(p.id)+'">'+thumb+
       '<div class="info"><b>'+esc(p.name)+'</b>'+
       '<span class="meta">'+esc(p.code||"")+' · '+moneyConvText(p.price,p.currency)+
-      (showSeller?' · '+esc(shopName(seller)):"")+
-      ((p.sizes||[]).length?' · '+esc(p.sizes.join(", ")):"")+'</span>'+
+      (p.category?' · '+esc(p.category):"")+
+      (showSeller?' · '+esc(shopName(seller)):"")+'</span>'+
+      variantMeta+stockMeta+
       (seller && seller.role==="owner"
         ? '<span class="meta">Producto del dueño · sin comisión</span>'
-        : '<span class="meta">Comisión 10% si se vende: '+money(comm,p.currency)+' · Al vendedor: '+money(round2(p.price-comm),p.currency)+'</span>')+
-      '<span style="display:block;margin-top:5px">'+productStatusPill(p)+'</span></div>'+
+        : '<span class="meta">Comisión '+esc(RATE_LABEL[rateBucketForCategory(p.category)])+' '+rate+'% si se vende: '+money(comm,p.currency)+' · Al vendedor: '+money(round2(p.price-comm),p.currency)+'</span>')+
+      '<span style="display:block;margin-top:5px">'+productStatusPill(p)+'</span>'+stockTools+'</div>'+
       '<div class="acts">'+actsHtml+'</div></div>';
   }
 
@@ -2581,6 +3030,29 @@
     var keys=Object.keys(t);
     if(!keys.length) return money(0,"USD");
     return keys.map(function(c){ return money(t[c],c); }).join(" · ");
+  }
+  function addTotals(a,b){
+    var out={};
+    [a,b].forEach(function(t){ Object.keys(t||{}).forEach(function(c){ out[c]=round2((out[c]||0)+t[c]); }); });
+    return out;
+  }
+  function commissionByCategory(){
+    var byLabel={};
+    state.orders.forEach(function(o){
+      if(o.status==="cancelado" || !paymentConfirmed(o) || !(o.commission>0)) return;
+      commissionBreakdown(o).forEach(function(g){
+        var key=g.label+" "+g.rate+"%";
+        byLabel[key]=byLabel[key]||{};
+        byLabel[key][o.currency]=round2((byLabel[key][o.currency]||0)+g.amount);
+      });
+    });
+    return byLabel;
+  }
+  function agreementTextFor(u){
+    if(!u.commissionAcceptedAt) return "";
+    if(u.commissionAcceptedText) return "✔️ "+u.commissionAcceptedText+" Aceptado el "+fmtFullDate(u.commissionAcceptedAt);
+    var pct=Math.round(((u.commissionRateAccepted>0?u.commissionRateAccepted:COMMISSION_RATE))*100);
+    return "✔️ Aceptó que Adrián descuente el "+pct+"% de comisión el "+fmtFullDate(u.commissionAcceptedAt);
   }
 
   function renderAccount(){
@@ -2619,18 +3091,72 @@
     updateProductFormLabels();
     var mine=state.products.filter(function(p){ return p.sellerId===user.id; });
     var myOrders=state.orders.filter(function(o){ return o.sellerId===user.id; });
-    var pendingOrders=myOrders.filter(function(o){ return o.status==="pendiente"; }).length;
+    var newOrders=myOrders.filter(function(o){ return o.status==="pendiente"; });
+    var readyOrders=myOrders.filter(function(o){
+      return paymentConfirmed(o) && (o.status==="pendiente" || o.status==="confirmado");
+    });
+    var toAttend=myOrders.filter(function(o){
+      return o.status==="pendiente" || (paymentConfirmed(o) && o.status==="confirmado");
+    }).length;
+    var activeProducts=mine.filter(function(p){ return p.status==="aprobado" && !isOutOfStock(p); }).length;
+    var lowOrOut=mine.filter(function(p){ return p.status==="aprobado" && (isLowStock(p) || isOutOfStock(p)); });
     var totals=commissionTotals(function(o){ return o.sellerId===user.id; });
+    var netTotals=addTotals(totals.toTransfer,totals.transferred);
+    if(user.role==="owner") netTotals=totals.sales;
     $("sellerStats").innerHTML=
-      '<div class="stat"><b>'+mine.filter(function(p){return p.status==="aprobado";}).length+'</b><span>Productos publicados</span></div>'+
-      '<div class="stat'+(pendingOrders?" attention":"")+'"><b>'+pendingOrders+'</b><span>Pedidos por confirmar</span></div>'+
-      '<div class="stat"><b style="font-size:1.05rem;padding-top:6px">'+esc(totalsText(totals.sales))+'</b><span>Ventas confirmadas</span></div>'+
+      '<div class="stat"><b style="font-size:1.05rem;padding-top:6px">'+esc(totalsText(totals.sales))+'</b><span>Ventas totales</span><small>pagos confirmados por Adrián</small></div>'+
+      '<div class="stat"><b style="font-size:1.05rem;padding-top:6px">'+esc(totalsText(netTotals))+'</b><span>Ingresos netos</span><small>'+(user.role==="owner"?"tus productos, sin comisión":"tras la comisión de Adrián")+'</small></div>'+
+      '<div class="stat'+(toAttend?" attention":"")+'"><b>'+toAttend+'</b><span>Pedidos por atender</span><small>'+newOrders.length+' nuevo(s) · '+readyOrders.length+' listo(s) para preparar</small></div>'+
+      '<div class="stat"><b>'+activeProducts+'</b><span>Productos activos</span><small>de '+mine.length+' en tu tienda</small></div>'+
+      '<div class="stat'+(lowOrOut.length?" attention":"")+'"><b>'+lowOrOut.length+'</b><span>Stock bajo o agotado</span><small>quedan 3 o menos</small></div>'+
       (user.role==="owner"
         ? '<div class="stat"><b style="font-size:1.05rem;padding-top:6px">'+esc(totalsText(commissionTotals(null).toTransfer))+'</b><span>Por transferir a vendedores</span></div>'
-        : '<div class="stat"><b style="font-size:1.05rem;padding-top:6px">'+esc(totalsText(totals.toTransfer))+'</b><span>Por recibir de Adrián</span></div>');
+        : '<div class="stat"><b style="font-size:1.05rem;padding-top:6px">'+esc(totalsText(totals.toTransfer))+'</b><span>Por recibir de Adrián</span><small>ya recibido: '+esc(totalsText(totals.transferred))+'</small></div>');
+
+    var alerts=[];
+    newOrders.slice().sort(function(a,b){ return a.createdAt-b.createdAt; }).forEach(function(o){
+      var customer=userById(o.customerId);
+      alerts.push({kind:"order",id:o.id,title:"🛎️ Pedido nuevo "+o.code,
+        meta:(customer?customer.name:o.delivery.name)+" · "+orderItemsText(o)+" · "+money(o.subtotal,o.currency)+" · "+fmtDate(o.createdAt),
+        action:"Ver pedido"});
+    });
+    readyOrders.filter(function(o){ return o.status==="confirmado"; }).forEach(function(o){
+      alerts.push({kind:"order",id:o.id,title:"✔️ Pago confirmado, listo para preparar: "+o.code,
+        meta:orderItemsText(o)+" · Adrián ya confirmó el pago del cliente",action:"Ver pedido"});
+    });
+    lowOrOut.slice().sort(function(a,b){ return (isOutOfStock(a)?0:1)-(isOutOfStock(b)?0:1); }).forEach(function(prod){
+      var out=isOutOfStock(prod);
+      alerts.push({kind:"product",id:prod.id,
+        title:(out?"⛔ Agotado: ":"⚠️ Stock bajo: ")+prod.name,
+        meta:out ? "No se puede pedir hasta que sumes stock abajo en «Mis productos»."
+                 : stockLabel(prod)+" · suma stock abajo en «Mis productos» antes de que se acabe.",
+        action:"Editar"});
+    });
+    mine.filter(function(prod){ return prod.status==="pendiente"; }).forEach(function(prod){
+      alerts.push({kind:"product",id:prod.id,title:"⏳ Producto pendiente de aprobación: "+prod.name,
+        meta:"Adrián tiene que aprobarlo para que salga en el catálogo.",action:"Editar"});
+    });
+    mine.filter(function(prod){ return prod.status==="rechazado"; }).forEach(function(prod){
+      alerts.push({kind:"product",id:prod.id,title:"❌ Producto no aprobado: "+prod.name,
+        meta:"Edítalo y vuelve a enviarlo a revisión.",action:"Editar"});
+    });
+    $("sellerAlerts").innerHTML=alerts.length
+      ? alerts.slice(0,10).map(function(a){
+          return '<div class="alert-item"><div class="info"><b>'+esc(a.title)+'</b>'+
+            '<span class="meta">'+esc(a.meta)+'</span></div>'+
+            '<button type="button" class="btn small primary" data-alert-'+a.kind+'="'+esc(a.id)+'">'+esc(a.action)+'</button></div>';
+        }).join("")+(alerts.length>10?'<p class="sub" style="margin:8px 0 0">Y '+(alerts.length-10)+' alerta(s) más en tus pedidos y productos.</p>':"")
+      : '<p class="sub" style="margin:0">Sin alertas ✔️ No hay pedidos nuevos, pagos por preparar ni stock bajo.</p>';
+    $("sellerAlerts").querySelectorAll("[data-alert-order]").forEach(function(b){
+      b.addEventListener("click",function(){ openOrder(b.getAttribute("data-alert-order")); });
+    });
+    $("sellerAlerts").querySelectorAll("[data-alert-product]").forEach(function(b){
+      b.addEventListener("click",function(){ editProduct(b.getAttribute("data-alert-product")); });
+    });
+
     $("myProductsHint").textContent=user.role==="owner"
-      ? "Estos son tus productos: se publican directo y no pagan comisión."
-      : "El cliente le paga a Adrián; él descuenta su 10% y te transfiere el resto con su comprobante en cada pedido.";
+      ? "Estos son tus productos: se publican directo y no pagan comisión. Suma stock con el botón de cada producto."
+      : "Comisiones vigentes: "+ratesSummaryText()+". El cliente le paga a Adrián y él te transfiere el resto con su comprobante en cada pedido.";
     $("sellerPayoutPanel").hidden=user.role==="owner";
     if(user.role==="seller"){
       if(document.activeElement!==$("sellerPayoutCard")) $("sellerPayoutCard").value=user.payoutCard||"";
@@ -2642,16 +3168,42 @@
     $("myProductEmpty").style.display=mine.length?"none":"";
     var sorted=mine.slice().sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
     $("myProductList").innerHTML=sorted.map(function(p){
+      var total=totalStock(p);
       var acts='<button type="button" class="btn small" data-edit-product="'+esc(p.id)+'">Editar</button>'+
-        (p.status==="aprobado"
+        (p.status==="aprobado" && !(total!==null && total<=0)
           ? '<button type="button" class="btn small" data-toggle-available="'+esc(p.id)+'">'+(p.available===false?"Marcar disponible":"Marcar agotado")+'</button>' : "")+
         '<button type="button" class="btn small danger" data-delete-product="'+esc(p.id)+'">Borrar</button>';
-      return productRow(p,acts,false);
+      return productRow(p,acts,false,true);
     }).join("");
     bindProductActions($("myProductList"));
   }
 
   function bindProductActions(container){
+    container.querySelectorAll("[data-add-stock]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var row=b.closest(".row-item");
+        var p=productById(b.getAttribute("data-add-stock"));
+        if(!p || !row) return;
+        var amountInput=row.querySelector("[data-stock-amount]");
+        var amount=Math.round(Number(amountInput.value));
+        if(!(amount>0)){ toast("Escribe cuántas unidades sumas, ej.: 4"); amountInput.focus(); return; }
+        var variantSelect=row.querySelector("[data-stock-variant]");
+        var variantName=variantSelect ? variantSelect.value : "";
+        var v=variantName ? variantByName(p,variantName) : null;
+        if(v){
+          if(typeof v.stock==="number"){ v.stock=v.stock+amount; toast("Stock de "+p.name+" ("+v.name+"): quedan "+v.stock+" ✔️"); }
+          else { v.stock=amount; toast("Contador activado en "+p.name+" ("+v.name+"): quedan "+v.stock+" ✔️"); }
+        } else if(typeof p.stock==="number"){
+          p.stock=p.stock+amount;
+          toast("Stock de "+p.name+": quedan "+p.stock+" ✔️");
+        } else {
+          p.stock=amount;
+          toast("Contador activado en "+p.name+": quedan "+p.stock+" ✔️");
+        }
+        if(p.available===false) p.available=true;
+        save(); render();
+      });
+    });
     container.querySelectorAll("[data-edit-product]").forEach(function(b){
       b.addEventListener("click",function(){ editProduct(b.getAttribute("data-edit-product")); });
     });
@@ -2690,9 +3242,8 @@
     var count=state.products.filter(function(p){ return p.sellerId===u.id; }).length;
     var orders=state.orders.filter(function(o){ return o.sellerId===u.id && o.status!=="cancelado"; }).length;
     var totals=commissionTotals(function(o){ return o.sellerId===u.id; });
-    var pct=Math.round(((u.commissionRateAccepted>0?u.commissionRateAccepted:COMMISSION_RATE))*100);
     var agreement=u.commissionAcceptedAt
-      ? '<span class="meta">✔️ Aceptó que Adrián descuente el '+pct+'% de comisión el '+esc(fmtFullDate(u.commissionAcceptedAt))+'</span>'
+      ? '<span class="meta">'+esc(agreementTextFor(u))+'</span>'
       : '<span class="meta">⚠️ Sin aceptación de la comisión registrada (cuenta creada antes de este acuerdo)</span>';
     return '<div class="row-item"><span class="avatar" aria-hidden="true">'+esc(initials(shopName(u)))+'</span>'+
       '<div class="info"><b>'+esc(shopName(u))+'</b>'+
@@ -2739,11 +3290,16 @@
     var pendingProducts=state.products.filter(function(p){ return p.status==="pendiente"; });
     var activeOrders=state.orders.filter(function(o){ return o.status!=="cancelado" && o.status!=="entregado"; }).length;
     var totals=commissionTotals(null);
+    var lowOrOutAll=state.products.filter(function(p){ return p.status==="aprobado" && (isLowStock(p) || isOutOfStock(p)); }).length;
     $("ownerStats").innerHTML=
       '<div class="stat'+(pendingSellers.length?" attention":"")+'"><b>'+pendingSellers.length+'</b><span>Vendedores por aprobar</span></div>'+
       '<div class="stat'+(pendingProducts.length?" attention":"")+'"><b>'+pendingProducts.length+'</b><span>Productos por aprobar</span></div>'+
       '<div class="stat"><b>'+activeOrders+'</b><span>Pedidos en curso</span></div>'+
-      '<div class="stat"><b style="font-size:1.05rem;padding-top:6px">'+esc(totalsText(totals.toTransfer))+'</b><span>Por transferir a vendedores</span></div>';
+      '<div class="stat"><b style="font-size:1.05rem;padding-top:6px">'+esc(totalsText(totals.sales))+'</b><span>Ventas totales</span><small>pagos confirmados</small></div>'+
+      '<div class="stat"><b style="font-size:1.05rem;padding-top:6px">'+esc(totalsText(totals.received))+'</b><span>Tu comisión ganada</span><small>'+esc(ratesSummaryText())+'</small></div>'+
+      '<div class="stat"><b style="font-size:1.05rem;padding-top:6px">'+esc(totalsText(totals.toTransfer))+'</b><span>Por transferir a vendedores</span></div>'+
+      '<div class="stat'+(lowOrOutAll?" attention":"")+'"><b>'+lowOrOutAll+'</b><span>Productos con stock bajo/agotado</span><small>en toda la tienda</small></div>'+
+      '<div class="stat"><b>'+state.products.filter(function(p){ return p.status==="aprobado" && !isOutOfStock(p); }).length+'</b><span>Productos activos</span><small>en el catálogo</small></div>';
 
     $("pendingSellerCount").textContent=pendingSellers.length;
     $("pendingSellerEmpty").style.display=pendingSellers.length?"none":"";
@@ -2795,7 +3351,10 @@
       '<div class="totals" style="border-top:0;margin-top:0;padding-top:0">'+
       '<div class="trow grand"><span>Por transferir a vendedores</span><b>'+esc(totalsText(totals.toTransfer))+'</b></div>'+
       '<div class="trow"><span>Ya transferido a vendedores</span><span>'+esc(totalsText(totals.transferred))+'</span></div>'+
-      '<div class="trow"><span>Tu comisión del 10% ya descontada</span><span>'+esc(totalsText(totals.received))+'</span></div>'+
+      '<div class="trow"><span>Tu comisión ya descontada</span><span>'+esc(totalsText(totals.received))+'</span></div>'+
+      Object.keys(commissionByCategory()).map(function(key){
+        return '<div class="trow muted"><span>· '+esc(key)+'</span><span>'+esc(totalsText(commissionByCategory()[key]))+'</span></div>';
+      }).join("")+
       '<div class="trow muted"><span>Pagos de clientes confirmados</span><span>'+esc(totalsText(totals.sales))+'</span></div></div>'+
         (bySeller||'<p class="sub" style="margin:10px 0 0">Cuando confirmes pagos de clientes, aquí verás cuánto transferir a cada vendedor.</p>');
 
@@ -2805,11 +3364,10 @@
     $("agreementCount").textContent=accepted.length;
     $("agreementEmpty").style.display=accepted.length?"none":"";
     $("agreementList").innerHTML=accepted.map(function(u,i){
-      var pct=Math.round(((u.commissionRateAccepted>0?u.commissionRateAccepted:COMMISSION_RATE))*100);
       return '<div class="row-item"><span class="avatar" aria-hidden="true">'+esc(initials(u.name))+'</span>'+
         '<div class="info"><b>'+(i+1)+'. '+esc(u.name)+'</b>'+
         '<span class="meta">'+esc(shopName(u))+' · '+esc(u.phone)+'</span>'+
-        '<span class="meta">✔️ Aceptó que Adrián descuente el '+pct+'% de comisión el '+esc(fmtFullDate(u.commissionAcceptedAt))+'</span>'+
+        '<span class="meta">'+esc(agreementTextFor(u))+'</span>'+
         '<span style="display:block;margin-top:5px">'+sellerStatusPill(u)+'</span></div></div>';
     }).join("");
     $("agreementNote").hidden=!notAccepted;
@@ -2835,7 +3393,7 @@
         if(p.status!=="aprobado") acts+='<button type="button" class="btn small ok" data-approve-product="'+esc(p.id)+'">Aprobar</button>';
         if(p.status==="aprobado") acts+='<button type="button" class="btn small danger" data-reject-product="'+esc(p.id)+'">Quitar del catálogo</button>';
         acts+='<button type="button" class="btn small danger" data-delete-product="'+esc(p.id)+'">Borrar</button>';
-        return productRow(p,acts,true);
+        return productRow(p,acts,true,true);
       }).join("");
     bindProductActions($("allProductList"));
 
@@ -2845,6 +3403,11 @@
     if(document.activeElement!==$("sPayPhone")) $("sPayPhone").value=state.settings.payPhone||"";
     if(document.activeElement!==$("sPayNote")) $("sPayNote").value=state.settings.payNote||"";
     if(document.activeElement!==$("sExchangeRate")) $("sExchangeRate").value=exchangeRate()||"";
+    var rates=commissionRates();
+    [["sRateElectronica",rates.electronica],["sRateModaHogar",rates.modaHogar],
+     ["sRateBelleza",rates.belleza],["sRateResto",rates.resto]].forEach(function(pair){
+      if(document.activeElement!==$(pair[0])) $(pair[0]).value=pair[1];
+    });
     updateExchangePreview();
     updateSyncUi();
   }
@@ -2865,6 +3428,15 @@
     var rateRaw=$("sExchangeRate").value.trim();
     var rate=rateRaw==="" ? 0 : parseFloat(rateRaw.replace(",","."));
     if(!(rate>=0) || rate>1000000){ toast("Revisa la tasa: escribe cuántos CUP vale 1 USD, ej.: 320"); $("sExchangeRate").focus(); return; }
+    var newRates={}, ratesOk=true;
+    [["electronica","sRateElectronica"],["modaHogar","sRateModaHogar"],
+     ["belleza","sRateBelleza"],["resto","sRateResto"]].forEach(function(pair){
+      var v=parseFloat(String($(pair[1]).value).replace(",","."));
+      if(!(isFinite(v) && v>=0 && v<=50)){ ratesOk=false; $(pair[1]).focus(); }
+      else newRates[pair[0]]=round2(v);
+    });
+    if(!ratesOk){ toast("Revisa las comisiones: cada % va de 0 a 50"); return; }
+    state.settings.commissionRates=newRates;
     state.settings.exchangeRateCupPerUsd=round2(rate);
     state.settings.storeName=$("sStoreName").value.trim()||"Tienda Cuba";
     state.settings.payCard=$("sPayCard").value.trim();
@@ -2960,7 +3532,14 @@
     $("navOrderCount").textContent=orderBadge; $("navOrderCount").hidden=orderBadge===0;
     $("navAccountCount").textContent=accountBadge; $("navAccountCount").hidden=accountBadge===0;
   }
+  function renderAgreement(){
+    var txt=ratesSummaryText();
+    if($("agreementRatesText")) $("agreementRatesText").textContent=txt;
+    if($("agreementCheckText")) $("agreementCheckText").textContent=
+      "Acepto que Adrián reciba el pago del cliente, descuente su comisión según la categoría ("+txt+") y me transfiera el resto.";
+  }
   function render(){
+    renderAgreement();
     var storeName=state.settings.storeName||"Tienda Cuba";
     var words=storeName.trim().split(/\s+/);
     $("storeName").innerHTML = words.length>1
