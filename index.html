@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="light only" />
+<meta name="theme-color" content="#f7fbf5" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23159947'/%3E%3Cpath d='M46 14C30 16 19 26 18 42c-.2 4 1 7 2 8 1-9 7-18 18-24-9 8-14 16-16 25 2 1 5 1 8 0 12-4 18-17 16-37z' fill='%23fff'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,21 +12,13 @@
 <title>Tienda Cuba</title>
 <style>
   :root{
+    color-scheme:light only;
     --bg:#f7fbf5; --surface:#ffffff; --surface2:#eff7e9; --ink:#0b4d2e; --muted:#66786a;
     --line:#dcead4; --brand:#159947; --brand-dark:#0b4d2e; --brand-ink:#ffffff; --brand-soft:#e4f2dc;
     --accent:#159947; --accent-soft:#e4f2dc; --ok:#159947; --ok-soft:#e4f2dc;
     --warn:#8a5a00; --warn-soft:#fdf0d5; --danger:#c0392b; --danger-soft:#fdecea;
     --shadow:0 10px 30px rgba(11,77,46,.10); --shadow-sm:0 4px 16px rgba(11,77,46,.08);
     --radius:20px;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0a1f13; --surface:#122a1a; --surface2:#183620; --ink:#eaf5e6; --muted:#a9bfa9;
-      --line:#24452f; --brand:#3fae63; --brand-dark:#a8d8b0; --brand-ink:#06280f; --brand-soft:#173a24;
-      --accent:#3fae63; --accent-soft:#173a24; --ok:#3fae63; --ok-soft:#173a24;
-      --warn:#f2c14e; --warn-soft:#38300f; --danger:#ff8a7a; --danger-soft:#3a201d;
-      --shadow:0 10px 30px rgba(0,0,0,.45); --shadow-sm:0 4px 16px rgba(0,0,0,.35);
-    }
   }
   *{box-sizing:border-box}
   [hidden]{display:none!important}
